@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-white text-slate-900 font-sans selection:bg-brand-600 selection:text-white;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Scroll-reveal progressive enhancement */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Minimalist 3-bar reactive voice indicator (matches DuyNote RecordingBar) */
+@keyframes voicePulse1 {
+  0%, 100% { height: 8px; }
+  50% { height: 18px; }
+}
+@keyframes voicePulse2 {
+  0%, 100% { height: 20px; }
+  50% { height: 9px; }
+}
+@keyframes voicePulse3 {
+  0%, 100% { height: 12px; }
+  50% { height: 22px; }
+}
+
+.voice-bar-1 {
+  animation: voicePulse1 0.95s ease-in-out infinite;
+}
+.voice-bar-2 {
+  animation: voicePulse2 0.8s ease-in-out infinite;
+}
+.voice-bar-3 {
+  animation: voicePulse3 1.05s ease-in-out infinite;
+}
+
+/* Accessible native accordion marker reset */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .voice-bar-1,
+  .voice-bar-2,
+  .voice-bar-3 {
+    animation: none !important;
+  }
+}
