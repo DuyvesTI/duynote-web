@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUpRight, ExternalLink, ShieldCheck } from "lucide-react";
 import { PLAY_STORE_URL } from "@/lib/storeLinks";
 
@@ -131,6 +132,14 @@ export function Footer() {
                   <span>DuyNote en Google Play</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
+              </li>
+              <li>
+                <Link
+                  href="/privacidad"
+                  className="hover:text-white transition-colors font-medium text-slate-200"
+                >
+                  Política de Privacidad
+                </Link>
               </li>
               <li>
                 <a
