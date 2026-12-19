@@ -79,12 +79,6 @@ export function HeroSection() {
       id="resumen"
       className="relative overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28 bg-gradient-to-b from-white via-apple-gray/50 to-white dark:from-[#06070A] dark:via-[#0B0E17] dark:to-[#06070A] transition-colors duration-300"
     >
-      {/* Architectural radial-masked grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-grid-architectural mask-radial-fade opacity-90"
-      />
-
       {/* GPU-composited Aurora Mesh glow */}
       <div
         aria-hidden="true"
