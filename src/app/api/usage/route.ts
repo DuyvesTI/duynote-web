@@ -31,9 +31,17 @@ export async function GET(request: Request) {
         process.env.OPENAI_API_KEY?.trim()
     );
 
+    const availableProviders = {
+      mercadopago: Boolean(process.env.MERCADOPAGO_ACCESS_TOKEN?.trim()),
+      lemonsqueezy: Boolean(
+        process.env.LEMONSQUEEZY_CHECKOUT_URL_PRO_15H?.trim()
+      ),
+    };
+
     return NextResponse.json({
       quota,
       aiConfigured,
+      availableProviders,
       plan: PLANS[subscription.planId],
       subscription: {
         planId: subscription.planId,

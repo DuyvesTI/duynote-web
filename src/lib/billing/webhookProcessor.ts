@@ -13,7 +13,7 @@ import { getPlanQuotaSeconds } from "./plans";
 
 export interface NormalizedWebhookEvent {
   eventId: string;
-  provider: Extract<BillingProvider, "reveniu" | "lemonsqueezy">;
+  provider: Extract<BillingProvider, "mercadopago" | "reveniu" | "lemonsqueezy">;
   eventType: string;
   rawPayload: string;
   userId?: string | null;
@@ -121,35 +121,57 @@ export async function processBillingWebhookEvent(
     };
   }
 
+  const [existingSub] = await db
+    .select({
+      id: subscriptions.id,
+      planId: subscriptions.planId,
+      currentPeriodEnd: subscriptions.currentPeriodEnd,
+    })
+    .from(subscriptions)
+    .where(eq(subscriptions.userId, matchedUserId))
+    .limit(1);
+
   const now = new Date();
   const periodStart = event.currentPeriodStart ?? now;
   const periodEnd =
     event.currentPeriodEnd ??
-    new Date(periodStart.getTime() + 30 * 24 * 60 * 60 * 1000);
+    (existingSub?.currentPeriodEnd && existingSub.currentPeriodEnd > now
+      ? existingSub.currentPeriodEnd
+      : new Date(periodStart.getTime() + 30 * 24 * 60 * 60 * 1000));
 
-  const effectivePlanId: PlanId =
-    event.status === "canceled" ? "trial" : event.planId;
+  const isScheduledCancel =
+    (event.status === "canceled" || Boolean(event.cancelAtPeriodEnd)) &&
+    periodEnd > now &&
+    (event.planId === "pro_15h" || existingSub?.planId === "pro_15h");
+
+  const effectivePlanId: PlanId = isScheduledCancel
+    ? "pro_15h"
+    : event.status === "canceled"
+      ? "trial"
+      : event.planId;
+  const effectiveStatus: SubscriptionStatus = isScheduledCancel
+    ? "active"
+    : event.status === "canceled"
+      ? "trialing"
+      : event.status;
+  const effectiveCancelAtPeriodEnd = isScheduledCancel
+    ? true
+    : Boolean(event.cancelAtPeriodEnd);
   const quotaSeconds = getPlanQuotaSeconds(effectivePlanId);
-
-  const [existingSub] = await db
-    .select({ id: subscriptions.id })
-    .from(subscriptions)
-    .where(eq(subscriptions.userId, matchedUserId))
-    .limit(1);
 
   if (existingSub) {
     await db
       .update(subscriptions)
       .set({
         planId: effectivePlanId,
-        status: event.status,
+        status: effectiveStatus,
         provider: event.provider,
         externalSubscriptionId: event.externalSubscriptionId ?? null,
         externalCustomerId: event.externalCustomerId ?? null,
         monthlyQuotaSeconds: quotaSeconds,
         currentPeriodStart: periodStart,
         currentPeriodEnd: periodEnd,
-        cancelAtPeriodEnd: Boolean(event.cancelAtPeriodEnd),
+        cancelAtPeriodEnd: effectiveCancelAtPeriodEnd,
         updatedAt: now,
       })
       .where(eq(subscriptions.id, existingSub.id));
@@ -158,14 +180,14 @@ export async function processBillingWebhookEvent(
       id: crypto.randomUUID(),
       userId: matchedUserId,
       planId: effectivePlanId,
-      status: event.status,
+      status: effectiveStatus,
       provider: event.provider,
       externalSubscriptionId: event.externalSubscriptionId ?? null,
       externalCustomerId: event.externalCustomerId ?? null,
       monthlyQuotaSeconds: quotaSeconds,
       currentPeriodStart: periodStart,
       currentPeriodEnd: periodEnd,
-      cancelAtPeriodEnd: Boolean(event.cancelAtPeriodEnd),
+      cancelAtPeriodEnd: effectiveCancelAtPeriodEnd,
       updatedAt: now,
     });
   }

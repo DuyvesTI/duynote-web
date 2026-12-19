@@ -19,7 +19,7 @@ const tsvector = customType<{ data: string }>({
 
 export type PlanId = "trial" | "pro_15h";
 export type SubscriptionStatus = "trialing" | "active" | "past_due" | "canceled";
-export type BillingProvider = "internal" | "reveniu" | "lemonsqueezy";
+export type BillingProvider = "internal" | "mercadopago" | "reveniu" | "lemonsqueezy";
 export type RecordingSourceMode = "mic" | "mic_tab";
 export type RecordingStatus =
   | "recording"

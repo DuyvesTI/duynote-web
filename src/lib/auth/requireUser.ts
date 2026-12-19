@@ -18,6 +18,7 @@ import {
 
 export const COGNITO_ID_COOKIE = "duynote_id_token";
 export const COGNITO_ACCESS_COOKIE = "duynote_access_token";
+export const COGNITO_REFRESH_COOKIE = "duynote_refresh_token";
 
 export interface AuthenticatedContext {
   user: UserRecord;
@@ -162,6 +163,43 @@ async function upsertUserAndSubscription(
       })
       .returning();
     subscription = createdSub;
+  } else if (now >= subscription.currentPeriodEnd) {
+    const nextPeriodStart = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0)
+    );
+    const nextPeriodEnd = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1, 0, 0, 0)
+    );
+
+    if (subscription.cancelAtPeriodEnd) {
+      const [downgraded] = await db
+        .update(subscriptions)
+        .set({
+          planId: "trial",
+          status: "trialing",
+          monthlyQuotaSeconds: getTrialQuotaSeconds(),
+          currentPeriodStart: nextPeriodStart,
+          currentPeriodEnd: nextPeriodEnd,
+          cancelAtPeriodEnd: false,
+          updatedAt: now,
+        })
+        .where(eq(subscriptions.id, subscription.id))
+        .returning();
+      subscription = downgraded;
+    } else if (subscription.planId === "trial") {
+      const [rolled] = await db
+        .update(subscriptions)
+        .set({
+          status: "trialing",
+          monthlyQuotaSeconds: getTrialQuotaSeconds(),
+          currentPeriodStart: nextPeriodStart,
+          currentPeriodEnd: nextPeriodEnd,
+          updatedAt: now,
+        })
+        .where(eq(subscriptions.id, subscription.id))
+        .returning();
+      subscription = rolled;
+    }
   }
 
   return { user, subscription };

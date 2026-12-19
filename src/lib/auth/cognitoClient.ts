@@ -1,7 +1,11 @@
 import crypto from "node:crypto";
 import {
   CognitoIdentityProviderClient,
+  ConfirmForgotPasswordCommand,
+  ConfirmSignUpCommand,
+  ForgotPasswordCommand,
   InitiateAuthCommand,
+  ResendConfirmationCodeCommand,
   SignUpCommand,
 } from "@aws-sdk/client-cognito-identity-provider";
 
@@ -21,12 +25,17 @@ function getClient() {
   return new CognitoIdentityProviderClient({ region });
 }
 
-export async function cognitoPasswordLogin(email: string, password: string) {
+function requireCognitoClientConfig() {
   const clientId = process.env.COGNITO_CLIENT_ID?.trim();
   const clientSecret = process.env.COGNITO_CLIENT_SECRET?.trim();
   if (!clientId) {
     throw new Error("COGNITO_CLIENT_ID no está configurado.");
   }
+  return { clientId, clientSecret };
+}
+
+export async function cognitoPasswordLogin(email: string, password: string) {
+  const { clientId, clientSecret } = requireCognitoClientConfig();
 
   const authParameters: Record<string, string> = {
     USERNAME: email.trim().toLowerCase(),
@@ -60,6 +69,7 @@ export async function cognitoPasswordLogin(email: string, password: string) {
   return {
     idToken,
     accessToken: accessToken ?? idToken,
+    refreshToken: res.AuthenticationResult?.RefreshToken ?? null,
     expiresIn: res.AuthenticationResult?.ExpiresIn ?? 3600,
   };
 }
@@ -69,11 +79,7 @@ export async function cognitoPasswordSignUp(
   password: string,
   displayName?: string
 ) {
-  const clientId = process.env.COGNITO_CLIENT_ID?.trim();
-  const clientSecret = process.env.COGNITO_CLIENT_SECRET?.trim();
-  if (!clientId) {
-    throw new Error("COGNITO_CLIENT_ID no está configurado.");
-  }
+  const { clientId, clientSecret } = requireCognitoClientConfig();
 
   const username = email.trim().toLowerCase();
   const client = getClient();
@@ -97,6 +103,115 @@ export async function cognitoPasswordSignUp(
   return {
     userConfirmed: Boolean(res.UserConfirmed),
     userSub: res.UserSub ?? null,
+  };
+}
+
+export async function cognitoConfirmSignUp(email: string, code: string) {
+  const { clientId, clientSecret } = requireCognitoClientConfig();
+  const username = email.trim().toLowerCase();
+  const client = getClient();
+  await client.send(
+    new ConfirmSignUpCommand({
+      ClientId: clientId,
+      Username: username,
+      ConfirmationCode: code.trim(),
+      SecretHash: clientSecret
+        ? computeSecretHash(username, clientId, clientSecret)
+        : undefined,
+    })
+  );
+  return { confirmed: true };
+}
+
+export async function cognitoResendConfirmationCode(email: string) {
+  const { clientId, clientSecret } = requireCognitoClientConfig();
+  const username = email.trim().toLowerCase();
+  const client = getClient();
+  await client.send(
+    new ResendConfirmationCodeCommand({
+      ClientId: clientId,
+      Username: username,
+      SecretHash: clientSecret
+        ? computeSecretHash(username, clientId, clientSecret)
+        : undefined,
+    })
+  );
+  return { resent: true };
+}
+
+export async function cognitoForgotPassword(email: string) {
+  const { clientId, clientSecret } = requireCognitoClientConfig();
+  const username = email.trim().toLowerCase();
+  const client = getClient();
+  await client.send(
+    new ForgotPasswordCommand({
+      ClientId: clientId,
+      Username: username,
+      SecretHash: clientSecret
+        ? computeSecretHash(username, clientId, clientSecret)
+        : undefined,
+    })
+  );
+  return { sent: true };
+}
+
+export async function cognitoConfirmForgotPassword(
+  email: string,
+  code: string,
+  newPassword: string
+) {
+  const { clientId, clientSecret } = requireCognitoClientConfig();
+  const username = email.trim().toLowerCase();
+  const client = getClient();
+  await client.send(
+    new ConfirmForgotPasswordCommand({
+      ClientId: clientId,
+      Username: username,
+      ConfirmationCode: code.trim(),
+      Password: newPassword,
+      SecretHash: clientSecret
+        ? computeSecretHash(username, clientId, clientSecret)
+        : undefined,
+    })
+  );
+  return { reset: true };
+}
+
+export async function cognitoRefreshSession(
+  refreshToken: string,
+  username?: string
+) {
+  const { clientId, clientSecret } = requireCognitoClientConfig();
+  const authParameters: Record<string, string> = {
+    REFRESH_TOKEN: refreshToken,
+  };
+  if (clientSecret && username) {
+    authParameters.SECRET_HASH = computeSecretHash(
+      username.trim().toLowerCase(),
+      clientId,
+      clientSecret
+    );
+  }
+
+  const client = getClient();
+  const res = await client.send(
+    new InitiateAuthCommand({
+      AuthFlow: "REFRESH_TOKEN_AUTH",
+      ClientId: clientId,
+      AuthParameters: authParameters,
+    })
+  );
+
+  const idToken = res.AuthenticationResult?.IdToken;
+  const accessToken = res.AuthenticationResult?.AccessToken;
+  if (!idToken) {
+    throw new Error("No se pudo renovar la sesión en Cognito.");
+  }
+
+  return {
+    idToken,
+    accessToken: accessToken ?? idToken,
+    expiresIn: res.AuthenticationResult?.ExpiresIn ?? 3600,
   };
 }
 
@@ -165,6 +280,7 @@ export async function exchangeCognitoOAuthCode(code: string) {
   const data = (await response.json()) as {
     id_token?: string;
     access_token?: string;
+    refresh_token?: string;
     expires_in?: number;
   };
 
@@ -175,6 +291,7 @@ export async function exchangeCognitoOAuthCode(code: string) {
   return {
     idToken: data.id_token,
     accessToken: data.access_token ?? data.id_token,
+    refreshToken: data.refresh_token ?? null,
     expiresIn: data.expires_in ?? 3600,
   };
 }

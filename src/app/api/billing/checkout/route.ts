@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError, requireUser } from "@/lib/auth/requireUser";
+import { PLANS } from "@/lib/billing/plans";
 
 const checkoutSchema = z.object({
-  provider: z.enum(["reveniu", "lemonsqueezy"]),
+  provider: z.enum(["mercadopago", "lemonsqueezy", "reveniu"]),
   planId: z.enum(["pro_15h"]).optional().default("pro_15h"),
+  action: z.enum(["checkout", "portal"]).optional().default("checkout"),
 });
 
 export async function POST(request: Request) {
@@ -20,7 +22,88 @@ export async function POST(request: Request) {
       );
     }
 
-    const { provider } = parsed.data;
+    const { provider, action } = parsed.data;
+    const appOrigin =
+      process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000";
+
+    if (action === "portal") {
+      const portalUrl =
+        provider === "mercadopago"
+          ? process.env.MERCADOPAGO_PORTAL_URL?.trim() ||
+            "https://www.mercadopago.cl/subscriptions"
+          : provider === "reveniu"
+            ? process.env.REVENIU_PORTAL_URL?.trim() || null
+            : process.env.LEMONSQUEEZY_PORTAL_URL?.trim() || null;
+
+      if (!portalUrl) {
+        return NextResponse.json(
+          {
+            error:
+              "El portal de gestión aún no está configurado para este medio de pago.",
+          },
+          { status: 500 }
+        );
+      }
+
+      return NextResponse.json({ provider, portalUrl });
+    }
+
+    if (provider === "mercadopago") {
+      const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN?.trim();
+      if (!accessToken) {
+        return NextResponse.json(
+          {
+            error:
+              "Mercado Pago aún no está configurado en el servidor (falta MERCADOPAGO_ACCESS_TOKEN).",
+          },
+          { status: 500 }
+        );
+      }
+
+      const mpRes = await fetch("https://api.mercadopago.com/preapproval", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          reason: "DuyNote Pro 15h — Suscripción mensual",
+          external_reference: user.id,
+          payer_email: user.email,
+          back_url: `${appOrigin}/billing?checkout=success`,
+          auto_recurring: {
+            frequency: 1,
+            frequency_type: "months",
+            transaction_amount: PLANS.pro_15h.priceClpMonthly,
+            currency_id: "CLP",
+          },
+        }),
+      });
+
+      const mpJson = (await mpRes.json()) as {
+        init_point?: string;
+        message?: string;
+      };
+
+      if (!mpRes.ok || !mpJson.init_point) {
+        return NextResponse.json(
+          {
+            error:
+              mpJson.message ||
+              "No fue posible crear la suscripción en Mercado Pago.",
+          },
+          { status: 502 }
+        );
+      }
+
+      return NextResponse.json({
+        provider,
+        checkoutUrl: mpJson.init_point,
+        portalUrl:
+          process.env.MERCADOPAGO_PORTAL_URL?.trim() ||
+          "https://www.mercadopago.cl/subscriptions",
+      });
+    }
 
     if (provider === "reveniu") {
       const base = process.env.REVENIU_CHECKOUT_URL_PRO_15H?.trim();
@@ -43,7 +126,10 @@ export async function POST(request: Request) {
     const base = process.env.LEMONSQUEEZY_CHECKOUT_URL_PRO_15H?.trim();
     if (!base) {
       return NextResponse.json(
-        { error: "LEMONSQUEEZY_CHECKOUT_URL_PRO_15H no está configurado." },
+        {
+          error:
+            "Lemon Squeezy aún no está configurado en el servidor (falta LEMONSQUEEZY_CHECKOUT_URL_PRO_15H).",
+        },
         { status: 500 }
       );
     }

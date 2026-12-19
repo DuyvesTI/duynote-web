@@ -3,20 +3,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  ArrowLeft,
   Check,
   Copy,
+  Download,
   Edit3,
   FileAudio,
   Folder,
   FolderPlus,
   GitCompare,
   Loader2,
+  Pencil,
   Pin,
   Plus,
   RefreshCw,
   Search,
+  Share2,
   Sparkles,
+  Tag,
   Trash2,
+  X,
 } from "lucide-react";
 import {
   AudioCaptureBar,
@@ -76,6 +82,33 @@ const FOLDER_COLORS = [
 
 type EditorTab = "smart" | "edit" | "transcript" | "diff";
 
+function stripMarkdownPreview(text: string): string {
+  return text
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^\s*[-*+]\s+\[[ xX]\]\s+/gm, "• ")
+    .replace(/^\s*>\s+/gm, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/<<<DUYNOTE_TRANSCRIPT>>>[\s\S]*$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function buildSharePlainText(title: string, markdown: string): string {
+  const body = markdown
+    .replace(/^###\s+(.+)$/gm, "*$1*")
+    .replace(/^##\s+(.+)$/gm, "*$1*")
+    .replace(/^#\s+(.+)$/gm, "*$1*")
+    .replace(/\*\*([^*]+)\*\*/g, "*$1*")
+    .replace(/^\s*[-*+]\s+\[\s\]\s+/gm, "☐ ")
+    .replace(/^\s*[-*+]\s+\[[xX]\]\s+/gm, "☑ ")
+    .replace(/^\s*[-*+]\s+/gm, "• ")
+    .trim();
+  return title ? `*${title}*\n\n${body}` : body;
+}
+
 export function NotesWorkspace() {
   const [folders, setFolders] = useState<FolderItem[]>([]);
   const [notes, setNotes] = useState<NoteItem[]>([]);
@@ -95,12 +128,18 @@ export function NotesWorkspace() {
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [titleDraft, setTitleDraft] = useState("");
   const [contentDraft, setContentDraft] = useState("");
-  const [savingState, setSavingState] = useState<"idle" | "saving" | "saved">(
-    "idle"
-  );
+  const [savingState, setSavingState] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
   const [loading, setLoading] = useState(true);
   const [newFolderName, setNewFolderName] = useState("");
   const [showNewFolder, setShowNewFolder] = useState(false);
+  const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
+  const [editingFolderName, setEditingFolderName] = useState("");
+  const [tagDraft, setTagDraft] = useState("");
+  const [showTagInput, setShowTagInput] = useState(false);
+  const [mobileView, setMobileView] = useState<"list" | "editor">("list");
+  const [toast, setToast] = useState<string | null>(null);
   const [template, setTemplate] = useState<TemplateChoice>("meeting");
   const [editorTab, setEditorTab] = useState<EditorTab>("smart");
   const [isFinalizing, setIsFinalizing] = useState(false);
@@ -108,7 +147,15 @@ export function NotesWorkspace() {
   const [copiedTranscript, setCopiedTranscript] = useState(false);
 
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const selectedNote = notes.find((n) => n.id === selectedNoteId) ?? null;
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 2600);
+  }, []);
 
   const loadQuota = useCallback(async () => {
     const res = await fetch("/api/usage");
@@ -224,24 +271,48 @@ export function NotesWorkspace() {
   const persistNote = useCallback(
     async (noteId: string, nextTitle: string, nextContent: string) => {
       setSavingState("saving");
-      const res = await fetch(`/api/notes/${noteId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: nextTitle,
-          contentMarkdown: nextContent,
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { note: NoteItem };
-        setNotes((prev) =>
-          prev.map((n) => (n.id === noteId ? { ...n, ...data.note } : n))
-        );
-        setSavingState("saved");
+      try {
+        const res = await fetch(`/api/notes/${noteId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: nextTitle,
+            contentMarkdown: nextContent,
+          }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { note: NoteItem };
+          setNotes((prev) =>
+            prev.map((n) => (n.id === noteId ? { ...n, ...data.note } : n))
+          );
+          setSavingState("saved");
+        } else {
+          setSavingState("error");
+        }
+      } catch {
+        setSavingState("error");
       }
     },
     []
   );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setMobileView("list");
+        searchInputRef.current?.focus();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        if (selectedNoteId) {
+          e.preventDefault();
+          void persistNote(selectedNoteId, titleDraft, contentDraft);
+          showToast("Nota guardada");
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedNoteId, titleDraft, contentDraft, persistNote, showToast]);
 
   const scheduleSave = (nextTitle: string, nextContent: string) => {
     if (!selectedNoteId) return;
@@ -399,21 +470,28 @@ export function NotesWorkspace() {
       setTitleDraft(data.note.title);
       setContentDraft(data.note.contentMarkdown);
       setEditorTab("edit");
+      setMobileView("editor");
       void loadAllNotesIndex();
     }
   };
 
   const handleDeleteNote = async (noteId: string) => {
+    const confirmed = window.confirm(
+      "¿Eliminar esta nota y sus revisiones de forma permanente?"
+    );
+    if (!confirmed) return;
     const res = await fetch(`/api/notes/${noteId}`, { method: "DELETE" });
     if (res.ok) {
       setNotes((prev) => {
         const next = prev.filter((n) => n.id !== noteId);
         if (selectedNoteId === noteId) {
           setSelectedNoteId(next[0]?.id ?? null);
+          setMobileView("list");
         }
         return next;
       });
       void loadAllNotesIndex();
+      showToast("Nota eliminada");
     }
   };
 
@@ -473,6 +551,143 @@ export function NotesWorkspace() {
     }
   };
 
+  const handleRenameFolder = async (folderId: string) => {
+    const trimmed = editingFolderName.trim();
+    if (!trimmed) {
+      setEditingFolderId(null);
+      return;
+    }
+    const res = await fetch(`/api/folders/${folderId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: trimmed }),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { folder: FolderItem };
+      setFolders((prev) =>
+        prev.map((f) => (f.id === folderId ? data.folder : f))
+      );
+      setEditingFolderId(null);
+      showToast("Carpeta actualizada");
+    }
+  };
+
+  const handleDeleteFolder = async (folder: FolderItem) => {
+    const confirmed = window.confirm(
+      `¿Eliminar la carpeta «${folder.name}»? Tus notas no se borrarán (quedarán en "Sin carpeta").`
+    );
+    if (!confirmed) return;
+    const res = await fetch(`/api/folders/${folder.id}`, { method: "DELETE" });
+    if (res.ok) {
+      setFolders((prev) => prev.filter((f) => f.id !== folder.id));
+      if (selectedFolderId === folder.id) {
+        setSelectedFolderId("all");
+      }
+      await Promise.all([
+        loadNotes(selectedFolderId === folder.id ? "all" : selectedFolderId, searchQuery),
+        loadAllNotesIndex(),
+      ]);
+      showToast("Carpeta eliminada");
+    }
+  };
+
+  const handleAddTagToNote = async () => {
+    if (!selectedNote) return;
+    const name = tagDraft.trim().toLowerCase();
+    if (!name) return;
+    const createRes = await fetch("/api/tags", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+    if (!createRes.ok) return;
+    const { tag } = (await createRes.json()) as { tag: TagItem };
+    const existingTags = selectedNote.tags ?? [];
+    if (existingTags.some((t) => t.id === tag.id)) {
+      setTagDraft("");
+      setShowTagInput(false);
+      return;
+    }
+    const nextTags = [...existingTags, tag];
+    const putRes = await fetch(`/api/notes/${selectedNote.id}/tags`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tagIds: nextTags.map((t) => t.id) }),
+    });
+    if (putRes.ok) {
+      setNotes((prev) =>
+        prev.map((n) =>
+          n.id === selectedNote.id ? { ...n, tags: nextTags } : n
+        )
+      );
+      setTagDraft("");
+      setShowTagInput(false);
+      showToast(`Etiqueta #${tag.name} agregada`);
+    }
+  };
+
+  const handleRemoveTagFromNote = async (tagId: string) => {
+    if (!selectedNote) return;
+    const nextTags = (selectedNote.tags ?? []).filter((t) => t.id !== tagId);
+    const putRes = await fetch(`/api/notes/${selectedNote.id}/tags`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tagIds: nextTags.map((t) => t.id) }),
+    });
+    if (putRes.ok) {
+      setNotes((prev) =>
+        prev.map((n) =>
+          n.id === selectedNote.id ? { ...n, tags: nextTags } : n
+        )
+      );
+    }
+  };
+
+  const handleCopyNote = async () => {
+    if (!selectedNote) return;
+    const plain = buildSharePlainText(titleDraft, contentDraft);
+    try {
+      await navigator.clipboard.writeText(plain);
+      showToast("Nota copiada al portapapeles");
+    } catch {
+      showToast("No se pudo copiar automáticamente");
+    }
+  };
+
+  const handleExportMarkdown = () => {
+    if (!selectedNote) return;
+    const filename = `${(titleDraft || "nota-duynote")
+      .toLowerCase()
+      .replace(/[^a-z0-9áéíóúñ]+/gi, "-")
+      .replace(/^-|-$/g, "") || "nota-duynote"}.md`;
+    const body = `# ${titleDraft || "Sin título"}\n\n${contentDraft}${
+      activeTranscript ? `\n\n---\n\n## Transcripción\n\n${activeTranscript}\n` : ""
+    }`;
+    const blob = new Blob([body], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Exportado: ${filename}`);
+  };
+
+  const handleShareNote = async () => {
+    if (!selectedNote) return;
+    const text = buildSharePlainText(titleDraft, contentDraft);
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title: titleDraft || "Nota DuyNote", text });
+        return;
+      } catch {
+        // User cancelled or unsupported
+      }
+    }
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+  };
+
   const liveTranscriptText = Object.entries(liveChunksMap)
     .sort(([a], [b]) => Number(a) - Number(b))
     .map(([, text]) => text)
@@ -514,9 +729,13 @@ export function NotesWorkspace() {
         </div>
       )}
 
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-4">
         {/* Left Sidebar: Quota, Folders & Notes List */}
-        <aside className="lg:col-span-4 xl:col-span-3 flex flex-col gap-3">
+        <aside
+          className={`md:col-span-4 xl:col-span-3 flex-col gap-3 ${
+            mobileView === "editor" ? "hidden md:flex" : "flex"
+          }`}
+        >
           <QuotaUsageBar quota={quota} />
 
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
@@ -615,28 +834,77 @@ export function NotesWorkspace() {
                 const count = allNotesIndex.filter(
                   (n) => n.folderId === folder.id
                 ).length;
+                const isEditing = editingFolderId === folder.id;
                 return (
-                  <li key={folder.id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedFolderId(folder.id)}
-                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg font-medium transition-colors ${
-                        selectedFolderId === folder.id
-                          ? "bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300"
-                          : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2 min-w-0">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: folder.colorHex }}
+                  <li key={folder.id} className="group flex items-center gap-1">
+                    {isEditing ? (
+                      <div className="flex-1 flex items-center gap-1">
+                        <input
+                          type="text"
+                          autoFocus
+                          value={editingFolderName}
+                          onChange={(e) => setEditingFolderName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              void handleRenameFolder(folder.id);
+                            } else if (e.key === "Escape") {
+                              setEditingFolderId(null);
+                            }
+                          }}
+                          className="flex-1 text-xs rounded-lg bg-white dark:bg-slate-950 border border-brand-400 px-2 py-1 text-slate-900 dark:text-white focus:outline-none"
                         />
-                        <span className="truncate">{folder.name}</span>
-                      </span>
-                      <span className="text-[11px] font-mono opacity-70 shrink-0">
-                        {count}
-                      </span>
-                    </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleRenameFolder(folder.id)}
+                          className="p-1 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 rounded"
+                          aria-label="Guardar nombre"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedFolderId(folder.id)}
+                          className={`flex-1 min-w-0 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg font-medium transition-colors ${
+                            selectedFolderId === folder.id
+                              ? "bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300"
+                              : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <span
+                              className="w-2.5 h-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: folder.colorHex }}
+                            />
+                            <span className="truncate">{folder.name}</span>
+                          </span>
+                          <span className="text-[11px] font-mono opacity-70 shrink-0">
+                            {count}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingFolderId(folder.id);
+                            setEditingFolderName(folder.name);
+                          }}
+                          title="Renombrar carpeta"
+                          className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white transition-opacity"
+                        >
+                          <Pencil className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteFolder(folder)}
+                          title="Eliminar carpeta"
+                          className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded text-slate-400 hover:text-rose-600 transition-opacity"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </>
+                    )}
                   </li>
                 );
               })}
@@ -648,10 +916,11 @@ export function NotesWorkspace() {
               <div className="relative flex-1">
                 <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
+                  ref={searchInputRef}
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar notas (Full-Text)..."
+                  placeholder="Buscar notas (Ctrl+K)..."
                   className="w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 pl-8 pr-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
@@ -693,7 +962,10 @@ export function NotesWorkspace() {
                     <li key={note.id}>
                       <button
                         type="button"
-                        onClick={() => setSelectedNoteId(note.id)}
+                        onClick={() => {
+                          setSelectedNoteId(note.id);
+                          setMobileView("editor");
+                        }}
                         className={`w-full text-left p-2.5 rounded-xl border transition-all ${
                           active
                             ? "bg-brand-50/70 dark:bg-brand-500/15 border-brand-200 dark:border-brand-500/40 shadow-sm"
@@ -720,7 +992,8 @@ export function NotesWorkspace() {
                           </div>
                         )}
                         <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
-                          {note.contentMarkdown.trim() || "Nota vacía..."}
+                          {stripMarkdownPreview(note.contentMarkdown) ||
+                            "Nota vacía..."}
                         </p>
                       </button>
                     </li>
@@ -732,38 +1005,69 @@ export function NotesWorkspace() {
         </aside>
 
         {/* Main Editor Area */}
-        <main className="lg:col-span-8 xl:col-span-9 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[580px] overflow-hidden">
+        <main
+          className={`md:col-span-8 xl:col-span-9 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex-col min-h-[580px] overflow-hidden ${
+            mobileView === "list" ? "hidden md:flex" : "flex"
+          }`}
+        >
           {selectedNote ? (
             <>
-              <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                <input
-                  type="text"
-                  value={titleDraft}
-                  onChange={(e) => {
-                    const next = e.target.value;
-                    setTitleDraft(next);
-                    scheduleSave(next, contentDraft);
-                  }}
-                  placeholder="Título de la nota..."
-                  className="flex-1 min-w-[200px] text-lg font-bold text-slate-950 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none bg-transparent"
-                />
+              <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 space-y-2.5">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMobileView("list")}
+                    className="md:hidden inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shrink-0"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    Notas
+                  </button>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] text-slate-400 dark:text-slate-500 inline-flex items-center gap-1">
+                  <input
+                    type="text"
+                    value={titleDraft}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setTitleDraft(next);
+                      scheduleSave(next, contentDraft);
+                    }}
+                    placeholder="Título de la nota..."
+                    className="flex-1 min-w-0 text-base sm:text-lg font-bold text-slate-950 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none bg-transparent"
+                  />
+
+                  <span className="text-[11px] text-slate-400 dark:text-slate-500 inline-flex items-center gap-1 shrink-0">
                     {savingState === "saving" && (
                       <>
                         <Loader2 className="w-3 h-3 animate-spin" />
-                        Guardando...
+                        <span className="hidden sm:inline">Guardando...</span>
                       </>
                     )}
                     {savingState === "saved" && (
                       <>
                         <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                        Guardado
+                        <span className="hidden sm:inline">Guardado</span>
                       </>
                     )}
+                    {savingState === "error" && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void persistNote(
+                            selectedNote.id,
+                            titleDraft,
+                            contentDraft
+                          )
+                        }
+                        className="text-rose-600 dark:text-rose-400 font-semibold hover:underline"
+                      >
+                        Reintentar
+                      </button>
+                    )}
                   </span>
+                </div>
 
+                {/* Tabs + Quick Pro Actions Row */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-[11px] font-semibold overflow-x-auto max-w-full">
                     <button
                       type="button"
@@ -775,7 +1079,7 @@ export function NotesWorkspace() {
                       }`}
                     >
                       <Sparkles className="w-3 h-3 shrink-0" />
-                      Nota Inteligente
+                      Nota IA
                     </button>
                     <button
                       type="button"
@@ -815,47 +1119,128 @@ export function NotesWorkspace() {
                     </button>
                   </div>
 
-                  <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-[11px] text-slate-700 dark:text-slate-200">
-                    <Folder className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
-                    <select
-                      aria-label="Mover a carpeta"
-                      value={selectedNote.folderId ?? ""}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        void handleMoveNote(selectedNote.id, val || null);
-                      }}
-                      className="bg-transparent focus:outline-none text-[11px] font-medium text-slate-700 dark:text-slate-200 max-w-[140px]"
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-[11px] text-slate-700 dark:text-slate-200">
+                      <Folder className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+                      <select
+                        aria-label="Mover a carpeta"
+                        value={selectedNote.folderId ?? ""}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          void handleMoveNote(selectedNote.id, val || null);
+                        }}
+                        className="bg-transparent focus:outline-none text-[11px] font-medium text-slate-700 dark:text-slate-200 max-w-[125px]"
+                      >
+                        <option value="">Sin carpeta</option>
+                        {folders.map((folder) => (
+                          <option key={folder.id} value={folder.id}>
+                            {folder.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyNote()}
+                      title="Copiar nota"
+                      className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
                     >
-                      <option value="">Sin carpeta</option>
-                      {folders.map((folder) => (
-                        <option key={folder.id} value={folder.id}>
-                          {folder.name}
-                        </option>
-                      ))}
-                    </select>
+                      <Copy className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleExportMarkdown}
+                      title="Exportar como .md"
+                      className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => void handleShareNote()}
+                      title="Compartir / WhatsApp"
+                      className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => void handleTogglePin(selectedNote)}
+                      title={selectedNote.isPinned ? "Desfijar" : "Fijar nota"}
+                      className={`p-1.5 rounded-lg border text-xs transition-colors ${
+                        selectedNote.isPinned
+                          ? "bg-brand-50 dark:bg-brand-500/15 border-brand-200 dark:border-brand-500/40 text-brand-700 dark:text-brand-300"
+                          : "border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      }`}
+                    >
+                      <Pin className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteNote(selectedNote.id)}
+                      title="Eliminar nota"
+                      className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-200 dark:hover:border-rose-500/40 transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
+                </div>
 
-                  <button
-                    type="button"
-                    onClick={() => void handleTogglePin(selectedNote)}
-                    title={selectedNote.isPinned ? "Desfijar" : "Fijar nota"}
-                    className={`p-1.5 rounded-lg border text-xs transition-colors ${
-                      selectedNote.isPinned
-                        ? "bg-brand-50 dark:bg-brand-500/15 border-brand-200 dark:border-brand-500/40 text-brand-700 dark:text-brand-300"
-                        : "border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                    }`}
-                  >
-                    <Pin className="w-3.5 h-3.5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => void handleDeleteNote(selectedNote.id)}
-                    title="Eliminar nota"
-                    className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-200 dark:hover:border-rose-500/40 transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                {/* Note Tags Row */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(selectedNote.tags ?? []).map((tag) => (
+                    <span
+                      key={tag.id}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-700 dark:text-slate-200"
+                    >
+                      #{tag.name}
+                      <button
+                        type="button"
+                        onClick={() => void handleRemoveTagFromNote(tag.id)}
+                        className="hover:text-rose-500"
+                        aria-label={`Quitar etiqueta ${tag.name}`}
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
+                    </span>
+                  ))}
+                  {showTagInput ? (
+                    <div className="inline-flex items-center gap-1">
+                      <input
+                        type="text"
+                        autoFocus
+                        value={tagDraft}
+                        onChange={(e) => setTagDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") void handleAddTagToNote();
+                          if (e.key === "Escape") setShowTagInput(false);
+                        }}
+                        placeholder="etiqueta"
+                        className="w-24 rounded-full border border-brand-400 bg-white dark:bg-slate-950 px-2.5 py-0.5 text-[11px] text-slate-900 dark:text-white focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void handleAddTagToNote()}
+                        className="text-[11px] font-semibold text-brand-600 dark:text-brand-400"
+                      >
+                        OK
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShowTagInput(true)}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-dashed border-slate-300 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-300 transition-colors"
+                    >
+                      <Tag className="w-2.5 h-2.5" />
+                      Etiqueta
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -1024,6 +1409,15 @@ export function NotesWorkspace() {
           )}
         </main>
       </div>
+
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-50 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-950 px-4 py-2 text-xs font-semibold shadow-lg animate-fade-slide-up"
+        >
+          {toast}
+        </div>
+      )}
     </div>
   );
 }

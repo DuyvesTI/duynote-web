@@ -12,6 +12,7 @@ import {
 import {
   COGNITO_ACCESS_COOKIE,
   COGNITO_ID_COOKIE,
+  COGNITO_REFRESH_COOKIE,
 } from "@/lib/auth/requireUser";
 
 const loginSchema = z.object({
@@ -87,6 +88,15 @@ export async function POST(request: Request) {
       path: "/",
       maxAge: tokens.expiresIn,
     });
+    if (tokens.refreshToken) {
+      res.cookies.set(COGNITO_REFRESH_COOKIE, tokens.refreshToken, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure,
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30,
+      });
+    }
     return res;
   } catch (err) {
     const message =

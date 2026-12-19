@@ -4,6 +4,7 @@ import { exchangeCognitoOAuthCode } from "@/lib/auth/cognitoClient";
 import {
   COGNITO_ACCESS_COOKIE,
   COGNITO_ID_COOKIE,
+  COGNITO_REFRESH_COOKIE,
 } from "@/lib/auth/requireUser";
 
 export async function GET(request: Request) {
@@ -43,6 +44,15 @@ export async function GET(request: Request) {
       path: "/",
       maxAge: tokens.expiresIn,
     });
+    if (tokens.refreshToken) {
+      res.cookies.set(COGNITO_REFRESH_COOKIE, tokens.refreshToken, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure,
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30,
+      });
+    }
     return res;
   } catch {
     return NextResponse.redirect(
