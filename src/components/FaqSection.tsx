@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 const FAQS = [
@@ -39,38 +42,67 @@ const FAQS = [
 ];
 
 export function FaqSection() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
   return (
-    <section id="faq" className="py-20 sm:py-28 bg-white">
+    <section
+      id="faq"
+      className="py-20 sm:py-28 bg-white dark:bg-[#06070A] transition-colors duration-300"
+    >
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         <div data-reveal className="text-center mb-12">
-          <p className="text-xs font-semibold uppercase tracking-widest text-brand-600 mb-3">
+          <p className="text-xs font-semibold uppercase tracking-widest text-brand-600 dark:text-brand-400 mb-3">
             Preguntas Frecuentes · DuyNote Cloud
           </p>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-slate-950">
+          <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-slate-950 dark:text-white">
             Resolvemos tus dudas
           </h2>
-          <p className="mt-3 text-base text-slate-600">
+          <p className="mt-3 text-base text-slate-600 dark:text-slate-300">
             Respuestas directas sobre planes, pagos, privacidad del audio y
             captura de reuniones.
           </p>
         </div>
 
         <div className="space-y-3">
-          {FAQS.map((item, idx) => (
-            <details
-              key={idx}
-              open={idx === 0}
-              className="group rounded-2xl bg-apple-gray/70 hover:bg-apple-gray border border-slate-200/90 px-6 py-4 transition-colors"
-            >
-              <summary className="cursor-pointer flex items-center justify-between gap-4 font-semibold text-slate-950 text-sm sm:text-base select-none">
-                <span>{item.question}</span>
-                <ChevronDown className="w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200 group-open:rotate-180 group-open:text-brand-600" />
-              </summary>
-              <p className="mt-3 pt-3 border-t border-slate-200/70 text-sm text-slate-600 leading-relaxed">
-                {item.answer}
-              </p>
-            </details>
-          ))}
+          {FAQS.map((item, idx) => {
+            const isOpen = openIndex === idx;
+            return (
+              <div
+                key={idx}
+                className="rounded-2xl bg-apple-gray/70 dark:bg-[#11141D] hover:bg-apple-gray dark:hover:bg-[#151924] border border-slate-200/90 dark:border-white/10 transition-colors overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenIndex(isOpen ? null : idx)}
+                  aria-expanded={isOpen}
+                  className="w-full text-left px-6 py-4 flex items-center justify-between gap-4 font-semibold text-slate-950 dark:text-white text-sm sm:text-base"
+                >
+                  <span>{item.question}</span>
+                  <ChevronDown
+                    className={`w-5 h-5 shrink-0 transition-transform duration-300 ${
+                      isOpen
+                        ? "rotate-180 text-brand-600 dark:text-brand-400"
+                        : "text-slate-400"
+                    }`}
+                  />
+                </button>
+                <div
+                  style={{
+                    gridTemplateRows: isOpen ? "1fr" : "0fr",
+                  }}
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                    isOpen ? "opacity-100" : "opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden min-h-0">
+                    <p className="px-6 pb-5 pt-3 border-t border-slate-200/70 dark:border-white/10 text-sm text-slate-600 dark:text-slate-200 leading-relaxed">
+                      {item.answer}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

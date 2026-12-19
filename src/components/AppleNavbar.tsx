@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, LogIn, Menu, Sparkles, X } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const NAV_ITEMS = [
   { label: "Resumen", href: "#resumen" },
@@ -53,8 +54,8 @@ export function AppleNavbar() {
         </div>
       </div>
 
-      {/* 2. Sticky Product Sub-Navbar */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200/80 supports-[backdrop-filter]:bg-white/75">
+      {/* 2. Sticky Product Sub-Navbar — Optical Glassmorphism */}
+      <header className="sticky top-0 z-50 bg-white/80 dark:bg-[#06070A]/80 backdrop-blur-2xl backdrop-saturate-150 border-b border-slate-200/80 dark:border-white/10 transition-colors duration-300">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <a
             href="#resumen"
@@ -68,10 +69,10 @@ export function AppleNavbar() {
               className="w-[30px] h-[30px] rounded-lg shadow-sm group-hover:scale-105 transition-transform"
             />
             <div className="flex items-baseline gap-1.5">
-              <span className="text-lg font-semibold tracking-tight text-slate-950">
+              <span className="text-lg font-semibold tracking-tight text-slate-950 dark:text-white">
                 DuyNote
               </span>
-              <span className="text-[11px] font-medium text-brand-600 hidden sm:inline">
+              <span className="text-[11px] font-medium text-brand-600 dark:text-brand-400 hidden sm:inline">
                 Cloud
               </span>
             </div>
@@ -80,32 +81,35 @@ export function AppleNavbar() {
           {/* Desktop Navigation */}
           <nav
             aria-label="Navegación de DuyNote"
-            className="hidden lg:flex items-center gap-5 text-xs font-medium text-slate-600"
+            className="hidden lg:flex items-center gap-5 text-xs font-medium text-slate-600 dark:text-slate-300"
           >
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="hover:text-brand-600 transition-colors py-1"
+                className="hover:text-brand-600 dark:hover:text-white transition-colors py-1"
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          {/* Right CTA + Mobile Toggle */}
+          {/* Right Controls: Theme + Auth + Primary CTA */}
           <div className="flex items-center gap-2">
+            <ThemeToggle />
+
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-800 text-xs font-semibold px-3.5 py-1.5 transition-all"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 active:scale-[0.98] text-slate-800 dark:text-slate-100 text-xs font-semibold px-3.5 py-1.5 transition-all"
             >
               <LogIn className="w-3.5 h-3.5" />
-              <span>Iniciar sesión</span>
+              <span className="hidden sm:inline">Iniciar sesión</span>
+              <span className="sm:hidden">Entrar</span>
             </Link>
 
             <Link
               href="/notes"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-semibold px-4 py-1.5 shadow-sm shadow-brand-600/25 transition-all"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-brand-600 hover:bg-brand-500 active:scale-[0.98] text-white text-xs font-semibold px-4 py-1.5 shadow-sm shadow-brand-600/30 transition-all"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Probar 60 min gratis</span>
@@ -116,7 +120,7 @@ export function AppleNavbar() {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
-              className="lg:hidden inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+              className="lg:hidden inline-flex items-center justify-center p-2 rounded-full text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
             >
               {mobileOpen ? (
                 <X className="w-5 h-5" />
@@ -129,14 +133,14 @@ export function AppleNavbar() {
 
         {/* Mobile Dropdown Sheet */}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-slate-200/80 bg-white/95 backdrop-blur-xl px-4 pt-2 pb-5 shadow-lg">
-            <nav className="flex flex-col divide-y divide-slate-100">
+          <div className="lg:hidden border-t border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-[#0B0D12]/95 backdrop-blur-2xl px-4 pt-2 pb-5 shadow-lg">
+            <nav className="flex flex-col divide-y divide-slate-100 dark:divide-white/10">
               {NAV_ITEMS.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="py-3 text-sm font-medium text-slate-700 hover:text-brand-600 transition-colors"
+                  className="py-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
                 >
                   {item.label}
                 </a>
@@ -145,7 +149,7 @@ export function AppleNavbar() {
                 <Link
                   href="/notes"
                   onClick={() => setMobileOpen(false)}
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold py-2.5"
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold py-2.5"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Probar 60 min gratis</span>
@@ -155,7 +159,7 @@ export function AppleNavbar() {
                 href="https://duyvesti.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pt-3 text-xs font-medium text-slate-500 hover:text-brand-600 flex items-center gap-1.5"
+                className="pt-3 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Volver a DTI DuyvesTI (duyvesti.vercel.app)

@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Trash2,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const metadata: Metadata = {
   title: "Política de Privacidad — DuyNote Cloud | DTI DuyvesTI",
@@ -20,48 +21,51 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-apple-gray text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-apple-gray dark:bg-[#06070A] text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-300">
       {/* Minimal Header */}
-      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/80">
+      <header className="sticky top-0 z-40 bg-white/85 dark:bg-[#06070A]/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-brand-600 transition-colors"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Volver a DuyNote</span>
           </Link>
 
-          <div className="flex items-center gap-2">
-            <img
-              src="/duynote-icon.png"
-              alt="Ícono de DuyNote"
-              width={24}
-              height={24}
-              className="w-6 h-6 rounded-md"
-            />
-            <span className="text-xs font-semibold text-slate-900">
-              DuyNote Cloud · Privacidad
-            </span>
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:flex items-center gap-2">
+              <img
+                src="/duynote-icon.png"
+                alt="Ícono de DuyNote"
+                width={24}
+                height={24}
+                className="w-6 h-6 rounded-md"
+              />
+              <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                DuyNote Cloud · Privacidad
+              </span>
+            </div>
+            <ThemeToggle />
           </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="flex-1 py-12 sm:py-16 px-4 sm:px-6">
-        <article className="max-w-3xl mx-auto bg-white rounded-3xl border border-slate-200/90 shadow-apple p-7 sm:p-11">
+        <article className="max-w-3xl mx-auto bg-white dark:bg-[#11141D] rounded-3xl border border-slate-200/90 dark:border-white/10 shadow-apple p-7 sm:p-11">
           {/* Title & Metadata */}
-          <div className="border-b border-slate-100 pb-7">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold mb-4">
+          <div className="border-b border-slate-100 dark:border-white/10 pb-7">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-500/15 border border-brand-200 dark:border-brand-400/25 text-brand-700 dark:text-brand-300 text-xs font-semibold mb-4">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Documento Oficial de Privacidad · SaaS</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white">
               Política de Privacidad de DuyNote Cloud
             </h1>
 
-            <p className="mt-2 text-xs sm:text-sm text-slate-500">
+            <p className="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               Servicio: <strong>DuyNote Cloud (Web App / PWA)</strong> ·
               Responsable:{" "}
               <a
@@ -125,7 +129,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           {/* Detailed Sections */}
-          <div className="mt-9 space-y-8 text-sm sm:text-base text-slate-700 leading-relaxed">
+          <div className="mt-9 space-y-8 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed [&_h2]:text-slate-950 dark:[&_h2]:text-white [&_ul]:text-slate-600 dark:[&_ul]:text-slate-300 [&_code]:dark:bg-white/10 [&_code]:dark:text-slate-200 [&_strong]:dark:text-white">
             <section>
               <h2 className="text-lg sm:text-xl font-bold text-slate-950 flex items-center gap-2">
                 <Cloud className="w-5 h-5 text-brand-600 shrink-0" />
@@ -314,7 +318,7 @@ export default function PrivacyPolicyPage() {
       </main>
 
       {/* Simple Footer */}
-      <footer className="py-6 text-center text-xs text-slate-500 border-t border-slate-200/70 bg-white">
+      <footer className="py-6 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/70 dark:border-white/10 bg-white dark:bg-[#0B0D12]">
         © {new Date().getFullYear()} DTI DuyvesTI · DuyNote Cloud
       </footer>
     </div>

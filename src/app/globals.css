@@ -12,7 +12,7 @@
   }
 
   body {
-    @apply bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans selection:bg-brand-600 selection:text-white;
+    @apply bg-white text-slate-900 dark:bg-[#06070A] dark:text-slate-100 font-sans selection:bg-brand-600 selection:text-white;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
@@ -32,28 +32,184 @@
   transform: translateY(0);
 }
 
-/* Minimalist 3-bar reactive voice indicator (matches DuyNote RecordingBar) */
+/* Subtle architectural grid with radial fade mask */
+.bg-grid-architectural {
+  background-size: 40px 40px;
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+}
+
+.dark .bg-grid-architectural {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+}
+
+.mask-radial-fade {
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 35%, transparent 100%);
+}
+
+/* GPU-composited Aurora Mesh keyframes */
+@keyframes auroraFloat1 {
+  0%, 100% {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 5%, 0) scale(1.08);
+  }
+}
+
+@keyframes auroraFloat2 {
+  0%, 100% {
+    transform: translate3d(5%, 3%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-5%, -6%, 0) scale(0.96);
+  }
+}
+
+.aurora-blob-1 {
+  animation: auroraFloat1 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.aurora-blob-2 {
+  animation: auroraFloat2 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Optical Glassmorphism with 1px specular top highlight */
+.glass-specular {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.7),
+    0 24px 64px -16px rgba(15, 23, 42, 0.14);
+}
+
+.dark .glass-specular {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    0 32px 80px -16px rgba(0, 0, 0, 0.72);
+}
+
+/* Zero-rerender cursor-tracking radial spotlight card */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  --spotlight-color: rgba(37, 99, 235, 0.11);
+}
+
+.dark .spotlight-card {
+  --spotlight-color: rgba(96, 165, 250, 0.16);
+}
+
+.spotlight-card::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    420px circle at var(--mouse-x) var(--mouse-y),
+    var(--spotlight-color),
+    transparent 65%
+  );
+  z-index: 1;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Animated rotating border beam for flagship Pro 15h card */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes borderBeamSpin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.border-beam-pro {
+  position: relative;
+  border-radius: 1.5rem;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    rgba(59, 130, 246, 0.2) 0%,
+    rgba(96, 165, 250, 0.95) 14%,
+    rgba(129, 140, 248, 0.9) 24%,
+    rgba(59, 130, 246, 0.18) 42%,
+    rgba(59, 130, 246, 0.18) 100%
+  );
+  animation: borderBeamSpin 5.5s linear infinite;
+}
+
+/* Subtle stage & content fade-slide transition */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Organic 5-bar reactive voice equalizer */
 @keyframes voicePulse1 {
-  0%, 100% { height: 8px; }
+  0%, 100% { height: 6px; }
   50% { height: 18px; }
 }
 @keyframes voicePulse2 {
   0%, 100% { height: 20px; }
-  50% { height: 9px; }
+  50% { height: 7px; }
 }
 @keyframes voicePulse3 {
-  0%, 100% { height: 12px; }
+  0%, 100% { height: 10px; }
   50% { height: 22px; }
+}
+@keyframes voicePulse4 {
+  0%, 100% { height: 16px; }
+  50% { height: 6px; }
+}
+@keyframes voicePulse5 {
+  0%, 100% { height: 8px; }
+  50% { height: 17px; }
 }
 
 .voice-bar-1 {
-  animation: voicePulse1 0.95s ease-in-out infinite;
+  animation: voicePulse1 0.92s ease-in-out infinite;
 }
 .voice-bar-2 {
-  animation: voicePulse2 0.8s ease-in-out infinite;
+  animation: voicePulse2 0.78s ease-in-out infinite;
 }
 .voice-bar-3 {
-  animation: voicePulse3 1.05s ease-in-out infinite;
+  animation: voicePulse3 1.04s ease-in-out infinite;
+}
+.voice-bar-4 {
+  animation: voicePulse4 0.86s ease-in-out infinite;
+}
+.voice-bar-5 {
+  animation: voicePulse5 1.12s ease-in-out infinite;
 }
 
 /* Accessible native accordion marker reset */
@@ -75,7 +231,16 @@ details > summary::-webkit-details-marker {
   }
   .voice-bar-1,
   .voice-bar-2,
-  .voice-bar-3 {
+  .voice-bar-3,
+  .voice-bar-4,
+  .voice-bar-5,
+  .aurora-blob-1,
+  .aurora-blob-2,
+  .border-beam-pro,
+  .animate-fade-slide-up {
     animation: none !important;
+  }
+  .spotlight-card::before {
+    display: none;
   }
 }

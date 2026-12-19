@@ -10,6 +10,7 @@ import {
   Mic,
   Sparkles,
 } from "lucide-react";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
 type TemplateKey = "general" | "meeting" | "lecture" | "cleanDictation";
 
@@ -223,7 +224,10 @@ export function InteractiveTransformation() {
         {/* Before / After Comparison Panels */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* BEFORE: Raw Voice + Quick Notes */}
-          <div className="lg:col-span-5 rounded-3xl bg-apple-surface border border-apple-darkBorder p-6 sm:p-7 flex flex-col justify-between">
+          <SpotlightCard
+            spotlightColor="rgba(148, 163, 184, 0.14)"
+            className="lg:col-span-5 rounded-3xl bg-apple-surface border border-apple-darkBorder p-6 sm:p-7 flex flex-col justify-between"
+          >
             <div>
               <div className="flex items-center justify-between gap-2 mb-5">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -262,10 +266,13 @@ export function InteractiveTransformation() {
                 Audio efímero purgado tras transcribir
               </span>
             </div>
-          </div>
+          </SpotlightCard>
 
           {/* AFTER: Enriched Structured Note in Dark Mode */}
-          <div className="lg:col-span-7 rounded-3xl bg-gradient-to-b from-[#151923] to-[#10131A] border border-brand-500/30 p-6 sm:p-8 shadow-apple-dark flex flex-col justify-between">
+          <SpotlightCard
+            spotlightColor="rgba(59, 130, 246, 0.2)"
+            className="lg:col-span-7 rounded-3xl bg-gradient-to-b from-[#151923] to-[#10131A] border border-brand-500/30 p-6 sm:p-8 shadow-apple-dark flex flex-col justify-between"
+          >
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-300 bg-brand-500/15 border border-brand-400/30 px-3 py-1 rounded-full">
@@ -354,7 +361,7 @@ export function InteractiveTransformation() {
                 Incluye visor Diff + Pila Deshacer multinivel
               </span>
             </div>
-          </div>
+          </SpotlightCard>
         </div>
       </div>
     </section>
