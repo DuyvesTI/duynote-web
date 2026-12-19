@@ -7,7 +7,7 @@ import { handleApiError, requireUser } from "@/lib/auth/requireUser";
 
 const createNoteSchema = z.object({
   title: z.string().max(240).optional().default("Sin título"),
-  contentMarkdown: z.string().optional().default(""),
+  contentMarkdown: z.string().max(500_000).optional().default(""),
   folderId: z.string().nullable().optional(),
   isPinned: z.boolean().optional().default(false),
 });

@@ -14,6 +14,7 @@ import {
   COGNITO_ID_COOKIE,
   COGNITO_REFRESH_COOKIE,
 } from "@/lib/auth/requireUser";
+import { checkRateLimit, getClientIp } from "@/lib/security/rateLimiter";
 
 const loginSchema = z.object({
   email: z.string().email("Correo electrónico inválido."),
@@ -24,6 +25,17 @@ const loginSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const rl = checkRateLimit(`auth:login:${getClientIp(request)}`, {
+      limit: 20,
+      windowMs: 60_000,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Demasiados intentos. Espera unos segundos e intenta nuevamente." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
+    }
+
     const body = await request.json();
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {

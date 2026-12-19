@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getDb, notes, recordings } from "@/lib/db/client";
 import { handleApiError, requireUser } from "@/lib/auth/requireUser";
 import { getUserQuotaStatus } from "@/lib/billing/quotaGuard";
+import { checkRateLimit, getClientIp } from "@/lib/security/rateLimiter";
 
 const startSchema = z.object({
   noteId: z.string().min(1),
@@ -19,6 +20,16 @@ const startSchema = z.object({
 export async function POST(request: Request) {
   try {
     const { user, subscription } = await requireUser(request);
+    const rl = checkRateLimit(`rec:start:${user.id}:${getClientIp(request)}`, {
+      limit: 20,
+      windowMs: 60_000,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Demasiadas solicitudes de grabación. Espera unos segundos." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
+    }
     const body = await request.json();
     const parsed = startSchema.safeParse(body);
     if (!parsed.success) {

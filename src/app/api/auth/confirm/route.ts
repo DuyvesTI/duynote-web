@@ -4,6 +4,7 @@ import {
   cognitoConfirmSignUp,
   cognitoResendConfirmationCode,
 } from "@/lib/auth/cognitoClient";
+import { checkRateLimit, getClientIp } from "@/lib/security/rateLimiter";
 
 const confirmSchema = z.discriminatedUnion("action", [
   z.object({
@@ -22,6 +23,17 @@ const confirmSchema = z.discriminatedUnion("action", [
 
 export async function POST(request: Request) {
   try {
+    const rl = checkRateLimit(`auth:confirm:${getClientIp(request)}`, {
+      limit: 10,
+      windowMs: 60_000,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Demasiados intentos. Espera un minuto antes de volver a intentar." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
+    }
+
     const body = await request.json();
     const parsed = confirmSchema.safeParse(body);
     if (!parsed.success) {

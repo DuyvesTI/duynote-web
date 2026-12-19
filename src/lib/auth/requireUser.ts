@@ -234,6 +234,10 @@ export function handleApiError(error: unknown) {
     return NextResponse.json({ error: error.message }, { status: 401 });
   }
   const message =
-    error instanceof Error ? error.message : "Error interno del servidor.";
+    process.env.NODE_ENV === "production"
+      ? "Error interno del servidor."
+      : error instanceof Error
+        ? error.message
+        : "Error interno del servidor.";
   return NextResponse.json({ error: message }, { status: 500 });
 }

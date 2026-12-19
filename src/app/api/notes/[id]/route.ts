@@ -6,7 +6,7 @@ import { handleApiError, requireUser } from "@/lib/auth/requireUser";
 
 const updateNoteSchema = z.object({
   title: z.string().max(240).optional(),
-  contentMarkdown: z.string().optional(),
+  contentMarkdown: z.string().max(500_000).optional(),
   folderId: z.string().nullable().optional(),
   isPinned: z.boolean().optional(),
 });

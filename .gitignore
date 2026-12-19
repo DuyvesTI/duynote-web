@@ -1,6 +1,8 @@
 /node_modules
 /.next/
 /.next-build/
+/playwright-report/
+/test-results/
 /out/
 .DS_Store
 *.pem

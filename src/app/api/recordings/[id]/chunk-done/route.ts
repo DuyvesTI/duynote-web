@@ -111,7 +111,7 @@ export async function POST(
     const audioBuffer = await getChunkObject(chunk.s3Key);
     const ext = extensionForMimeType(chunk.mimeType);
 
-    let sttResult: { text: string; providerLabel: string };
+    let sttResult: { text: string; providerLabel: string; durationSec?: number };
     try {
       sttResult = await transcribeWithFallback({
         audioBuffer,
@@ -143,7 +143,13 @@ export async function POST(
 
     const effectiveDurationSec = Math.max(
       1,
-      parsed.data.durationSec || chunk.durationSec || 50
+      Math.min(
+        300,
+        sttResult.durationSec ??
+          parsed.data.durationSec ??
+          chunk.durationSec ??
+          50
+      )
     );
 
     await db

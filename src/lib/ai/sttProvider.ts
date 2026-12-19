@@ -9,6 +9,7 @@ export interface SttTranscribeInput {
 export interface SttTranscribeOutput {
   text: string;
   providerLabel: string;
+  durationSec?: number;
 }
 
 export interface SttProvider {
@@ -66,7 +67,7 @@ export class GroqWhisperProvider implements SttProvider {
     const blob = new Blob([arrayBuffer], { type: input.mimeType });
     form.append("file", blob, input.fileName);
     form.append("model", this.model);
-    form.append("response_format", "json");
+    form.append("response_format", "verbose_json");
     form.append("temperature", "0");
     if (input.language) {
       form.append("language", input.language);
@@ -94,10 +95,17 @@ export class GroqWhisperProvider implements SttProvider {
       throw new Error(`Groq Whisper HTTP ${res.status}: ${errText}`);
     }
 
-    const data = (await res.json()) as { text?: string };
+    const data = (await res.json()) as { text?: string; duration?: number };
+    const serverDuration =
+      typeof data.duration === "number" &&
+      Number.isFinite(data.duration) &&
+      data.duration > 0
+        ? Math.ceil(data.duration)
+        : undefined;
     return {
       text: cleanWhisperTranscript(data.text ?? ""),
       providerLabel: this.label,
+      durationSec: serverDuration,
     };
   }
 }

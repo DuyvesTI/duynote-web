@@ -4,6 +4,7 @@ import {
   cognitoConfirmForgotPassword,
   cognitoForgotPassword,
 } from "@/lib/auth/cognitoClient";
+import { checkRateLimit, getClientIp } from "@/lib/security/rateLimiter";
 
 const forgotSchema = z.discriminatedUnion("action", [
   z.object({
@@ -25,6 +26,17 @@ const forgotSchema = z.discriminatedUnion("action", [
 
 export async function POST(request: Request) {
   try {
+    const rl = checkRateLimit(`auth:forgot:${getClientIp(request)}`, {
+      limit: 10,
+      windowMs: 60_000,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Demasiados intentos. Espera un minuto antes de volver a intentar." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
+    }
+
     const body = await request.json();
     const parsed = forgotSchema.safeParse(body);
     if (!parsed.success) {

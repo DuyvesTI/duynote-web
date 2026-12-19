@@ -81,13 +81,33 @@ Esta guía resume los pasos exactos para conectar **AWS Amplify Hosting**, **Ama
      ]
    }
    ```
-5. Define `STORAGE_MODE=s3`, `AWS_S3_REGION` y `AWS_S3_BUCKET`.
+5. Define las variables **sin prefijo `AWS_`** (AWS Amplify Console reserva el prefijo `AWS_`):
+   - `STORAGE_MODE=s3`
+   - `S3_REGION=us-east-2`
+   - `S3_BUCKET=tu-bucket-privado`
+   - `S3_ACCESS_KEY_ID=...`
+   - `S3_SECRET_ACCESS_KEY=...`
 
 ---
 
 ## 4. AWS Amplify Hosting (`appRoot: web`)
 
 1. Conecta el repositorio en **AWS Amplify Hosting** (SSR / Next.js 15).
+   - Si conectas el monorepo raíz, Amplify usa `/amplify.yml` (`appRoot: web`).
+   - Si conectas directamente `DuyvesTI/duynote-web`, Amplify usa `web/amplify.yml`.
+
+---
+
+## 5. Mercado Pago Suscripciones (Chile · CLP)
+
+1. Crea una aplicación en [Mercado Pago Developers](https://www.mercadopago.cl/developers) y copia tu **Access Token** de producción.
+2. Configura un **Webhook** apuntando a:
+   `https://TU-DOMINIO/api/webhooks/mercadopago`
+   suscrito al evento **`subscription_preapproval`**.
+3. Define en Amplify:
+   - `MERCADOPAGO_ACCESS_TOKEN=...`
+   - `MERCADOPAGO_WEBHOOK_SECRET=...`
+   - `MERCADOPAGO_PORTAL_URL=https://www.mercadopago.cl/subscriptions`
 2. El archivo `amplify.yml` en la raíz del repositorio ya configura `appRoot: web`, Node 20, `npm ci`, exportación segura de variables al entorno de build SSR y cache de `.next/cache`.
    - *Nota:* Si conectas directamente el sub-repositorio `web/` como raíz en Amplify, elimina `appRoot: web` de la copia de `amplify.yml`.
 3. Agrega todas las variables de producción en **Amplify → Environment variables** usando `web/.env.example` como lista de control:

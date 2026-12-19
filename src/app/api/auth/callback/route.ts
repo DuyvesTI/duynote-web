@@ -20,7 +20,7 @@ export async function GET(request: Request) {
 
   const cookieStore = await cookies();
   const expectedState = cookieStore.get("duynote_oauth_state")?.value;
-  if (expectedState && state && expectedState !== state) {
+  if (!expectedState || !state || expectedState !== state) {
     return NextResponse.redirect(new URL("/login?error=invalid_state", appOrigin));
   }
 

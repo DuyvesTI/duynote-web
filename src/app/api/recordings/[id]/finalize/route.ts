@@ -133,10 +133,31 @@ export async function POST(
       async start(controller) {
         let rawBuffer = "";
         let selectedProvider = "LLM";
+        let isClosed = false;
+
+        const safeClose = () => {
+          if (isClosed) return;
+          isClosed = true;
+          try {
+            controller.close();
+          } catch {
+            // Stream already closed or aborted by client
+          }
+        };
 
         const emit = (event: string, payload: unknown) => {
-          controller.enqueue(encoder.encode(formatSseEvent(event, payload)));
+          if (isClosed) return;
+          try {
+            controller.enqueue(encoder.encode(formatSseEvent(event, payload)));
+          } catch {
+            isClosed = true;
+          }
         };
+
+        const combinedSignal =
+          typeof AbortSignal.any === "function"
+            ? AbortSignal.any([request.signal, AbortSignal.timeout(90_000)])
+            : request.signal;
 
         try {
           emit("stage", {
@@ -154,7 +175,7 @@ export async function POST(
               selectedProvider = label;
             },
             onStage: (message) => emit("stage", { message }),
-            signal: request.signal,
+            signal: combinedSignal,
           })) {
             rawBuffer += delta;
             const display = extractStreamingDisplay({
@@ -243,7 +264,7 @@ export async function POST(
             .where(eq(recordings.id, recording.id));
           emit("error", { message });
         } finally {
-          controller.close();
+          safeClose();
         }
       },
     });

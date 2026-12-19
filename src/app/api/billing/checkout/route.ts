@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError, requireUser } from "@/lib/auth/requireUser";
 import { PLANS } from "@/lib/billing/plans";
+import { checkRateLimit, getClientIp } from "@/lib/security/rateLimiter";
 
 const checkoutSchema = z.object({
   provider: z.enum(["mercadopago", "lemonsqueezy", "reveniu"]),
@@ -12,6 +13,16 @@ const checkoutSchema = z.object({
 export async function POST(request: Request) {
   try {
     const { user } = await requireUser(request);
+    const rl = checkRateLimit(`billing:${user.id}:${getClientIp(request)}`, {
+      limit: 10,
+      windowMs: 60_000,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Demasiadas solicitudes de facturación. Intenta en unos segundos." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
+    }
     const body = await request.json();
     const parsed = checkoutSchema.safeParse(body);
 

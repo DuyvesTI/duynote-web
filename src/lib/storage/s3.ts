@@ -61,11 +61,26 @@ function resolveSafeLocalPath(s3Key: string): string {
 
 let cachedS3Client: S3Client | null = null;
 
+export function resolveS3Config() {
+  const region =
+    process.env.S3_REGION?.trim() ||
+    process.env.AWS_S3_REGION?.trim() ||
+    "us-east-1";
+  const accessKeyId =
+    process.env.S3_ACCESS_KEY_ID?.trim() ||
+    process.env.AWS_S3_ACCESS_KEY_ID?.trim();
+  const secretAccessKey =
+    process.env.S3_SECRET_ACCESS_KEY?.trim() ||
+    process.env.AWS_S3_SECRET_ACCESS_KEY?.trim();
+  const bucket =
+    process.env.S3_BUCKET?.trim() || process.env.AWS_S3_BUCKET?.trim();
+
+  return { region, accessKeyId, secretAccessKey, bucket };
+}
+
 function getS3Client(): S3Client {
   if (!cachedS3Client) {
-    const region = process.env.AWS_S3_REGION?.trim() || "us-east-1";
-    const accessKeyId = process.env.AWS_S3_ACCESS_KEY_ID?.trim();
-    const secretAccessKey = process.env.AWS_S3_SECRET_ACCESS_KEY?.trim();
+    const { region, accessKeyId, secretAccessKey } = resolveS3Config();
 
     cachedS3Client = new S3Client({
       region,
@@ -78,9 +93,9 @@ function getS3Client(): S3Client {
 }
 
 function getS3Bucket(): string {
-  const bucket = process.env.AWS_S3_BUCKET?.trim();
+  const { bucket } = resolveS3Config();
   if (!bucket) {
-    throw new Error("AWS_S3_BUCKET no está configurado.");
+    throw new Error("S3_BUCKET (o AWS_S3_BUCKET) no está configurado.");
   }
   return bucket;
 }
