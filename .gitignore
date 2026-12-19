@@ -1,5 +1,6 @@
 /node_modules
 /.next/
+/.next-build/
 /out/
 .DS_Store
 *.pem
@@ -9,3 +10,17 @@ yarn-error.log*
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+.env
+.env.local
+.env.*.local
+.local-data/
+.tmp-storage/
+# Archivos locales de credenciales (NUNCA subir a Git)
+GROQ_API_KEY
+AWS_S3_ACCESS_KEY_ID
+AWS_S3_SECRET_ACCESS_KEY
+AWS_S3_BUCKET
+COGNITO_CLIENT_ID
+COGNITO_DOMAIN
+COGNITO_USER_POOL_ID
+DATABASE_URL

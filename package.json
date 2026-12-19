@@ -1,27 +1,45 @@
 {
   "name": "duynote-web",
-  "version": "1.2.2",
+  "version": "2.0.0",
   "private": true,
-  "description": "Sitio web oficial y Manual de Usuario interactivo de DuyNote v1.2.2 por DTI DuyvesTI",
+  "description": "DuyNote Web App / PWA SaaS — Grabación, transcripción y minutas de reuniones con IA por DTI DuyvesTI",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.750.0",
+    "@aws-sdk/client-s3": "^3.750.0",
+    "@aws-sdk/s3-request-presigner": "^3.750.0",
+    "@electric-sql/pglite": "^0.3.15",
+    "drizzle-orm": "^0.44.0",
+    "jose": "^6.0.11",
     "lucide-react": "^0.475.0",
     "next": "^15.1.7",
+    "pg": "^8.16.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
     "@types/node": "^20.17.19",
+    "@types/pg": "^8.11.11",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "autoprefixer": "^10.4.20",
+    "drizzle-kit": "^0.31.1",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^15.1.7",
     "postcss": "^8.5.2",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vitest": "^3.1.4"
   }
 }

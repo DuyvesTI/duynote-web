@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
 const inter = Inter({
@@ -16,21 +17,20 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://duyvesti.vercel.app"),
-  title: "DuyNote — Notas con Voz, Markdown e IA sin suscripciones | DTI DuyvesTI",
+  title: "DuyNote — Reuniones, Transcripción y Notas Inteligentes con IA | DTI DuyvesTI",
   description:
-    "Bloc de notas multiplataforma local-first en Markdown con grabación de voz en pantalla bloqueada, enriquecimiento en vivo con tu propia IA y $0 en suscripciones mensuales. Incluye Manual de Usuario oficial v1.2.2.",
+    "Plataforma web de grabación, transcripción de alta precisión y generación en vivo de Notas Inteligentes para reuniones (Meet, Zoom, Teams) y clases. Empieza gratis con 60 minutos al mes.",
   keywords: [
     "DuyNote",
     "DTI DuyvesTI",
-    "notas con voz",
+    "minutas de reuniones con IA",
+    "transcripción de reuniones",
+    "notas inteligentes",
+    "Google Meet sin bots",
+    "Zoom",
+    "Teams",
     "markdown",
-    "transcripción con IA",
-    "apuntes inteligentes",
-    "sin suscripciones",
-    "Gemini gratis",
-    "Groq Whisper",
-    "OpenRouter",
-    "bloc de notas local-first",
+    "voz a texto",
   ],
   authors: [{ name: "DTI DuyvesTI", url: "https://duyvesti.vercel.app/" }],
   creator: "DTI DuyvesTI",
@@ -39,14 +39,20 @@ export const metadata: Metadata = {
     icon: "/duynote-icon.png",
     apple: "/duynote-icon.png",
   },
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "DuyNote",
+  },
   openGraph: {
     type: "website",
     locale: "es_CL",
     url: "https://duyvesti.vercel.app/duynote",
     siteName: "DuyNote · DTI DuyvesTI",
-    title: "DuyNote v1.2.2 — Habla. Apunta. DuyNote hace el resto.",
+    title: "DuyNote Cloud — Habla. Apunta. DuyNote hace el resto.",
     description:
-      "Notas locales en Markdown, grabación con pantalla bloqueada y enriquecimiento en vivo con tu propia IA (Gemini, Groq, OpenRouter u Ollama). $0 en mensualidades.",
+      "Captura audio de micrófono o reuniones online sin bots invasivos y obtén minutas, resúmenes y tareas clicables en segundos con IA en la nube.",
     images: [
       {
         url: "/duynote-icon.png",
@@ -58,12 +64,14 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "DuyNote — Notas con Voz, Markdown e IA sin suscripciones | DTI DuyvesTI",
+    title: "DuyNote — Reuniones, Transcripción y Notas Inteligentes con IA | DTI DuyvesTI",
     description:
-      "Graba con pantalla bloqueada, transforma tu voz con 4 plantillas inteligentes y conserva el 100% de tus notas en tu dispositivo.",
+      "Captura micrófono o reuniones de Meet, Zoom y Teams sin bots invasivos y genera minutas Markdown con tareas interactivas al instante.",
     images: ["/duynote-icon.png"],
   },
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('duynote-theme');var m=(s==='light'||s==='dark')?s:'system';var d=m==='dark'||(m==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.dataset.themeMode=m;document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -71,8 +79,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={inter.variable}>
-      <body className="min-h-screen flex flex-col antialiased">{children}</body>
+    <html lang="es" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen flex flex-col antialiased">
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }

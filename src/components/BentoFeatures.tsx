@@ -1,14 +1,14 @@
 import {
-  Archive,
-  Database,
+  Cloud,
   FileText,
+  Gauge,
   GitCompare,
-  KeyRound,
-  Lock,
-  MessageCircle,
+  Monitor,
   Search,
   ShieldCheck,
   Sparkles,
+  Trash2,
+  WifiOff,
   Zap,
 } from "lucide-react";
 
@@ -19,55 +19,57 @@ export function BentoFeatures() {
         {/* Section Header */}
         <div data-reveal className="max-w-3xl mb-14">
           <p className="text-xs font-semibold uppercase tracking-widest text-brand-600 mb-3">
-            Ingeniería centrada en ti
+            Diseñado para reuniones y estudio real
           </p>
           <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-slate-950 leading-[1.1]">
-            Todo el poder de la IA moderna.
+            Todo el poder de la IA en la nube.
             <br />
-            <span className="text-slate-500">
-              Ninguna suscripción mensual.
-            </span>
+            <span className="text-slate-500">Cero configuración técnica.</span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
-            Diseñado bajo el estándar de transparencia de{" "}
-            <strong className="font-semibold text-slate-900">DTI DuyvesTI</strong>:
-            una app ultraligera (~23 MB en Android) donde tus notas, grabaciones y claves te pertenecen por completo.
+            Olvídate de crear claves API, instalar extensiones invasivas o tomar
+            apuntes desesperadamente mientras intentas participar en la
+            conversación.
           </p>
         </div>
 
-        {/* Asymmetric Apple Bento Grid */}
+        {/* Asymmetric Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-5">
-          {/* Card 1: Local-First SQLite + FTS5 (Large 7 cols) */}
+          {/* Card 1: Meet, Zoom & Teams without bots (7 cols) */}
           <div
             data-reveal
             className="md:col-span-6 lg:col-span-7 rounded-3xl bg-white p-7 sm:p-8 border border-slate-200/80 shadow-apple flex flex-col justify-between"
           >
             <div>
               <div className="w-11 h-11 rounded-2xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 mb-5">
-                <Database className="w-5 h-5" />
+                <Monitor className="w-5 h-5" />
               </div>
               <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950">
-                Privacidad Local-First con SQLite + FTS5
+                Captura Meet, Zoom y Teams sin bots intrusivos
               </h3>
               <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
-                Tus apuntes, carpetas de colores, etiquetas y grabaciones se almacenan directamente en tu dispositivo, no en servidores ajenos. Abre al instante sin pantallas de inicio de sesión obligatorias.
+                Mezcla en tiempo real tu micrófono y el audio de la pestaña del
+                navegador (<strong className="text-slate-900">Mic + Pestaña</strong>
+                ). Nadie en la videollamada verá entrar un “asistente robot”
+                incómodo a la sala.
               </p>
             </div>
 
             <div className="mt-6 rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 text-xs font-medium text-slate-700">
-                <Search className="w-4 h-4 text-brand-600 shrink-0" />
+                <Cloud className="w-4 h-4 text-brand-600 shrink-0" />
                 <span>
-                  Búsqueda instantánea FTS5 en <strong>títulos, notas y transcripciones de audio</strong>
+                  Mezcla de audio Web en vivo a <strong>96 kbps</strong> con
+                  continuidad contextual entre segmentos
                 </span>
               </div>
               <span className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-500 shrink-0">
-                &lt; 5 ms local
+                Sin bots en sala
               </span>
             </div>
           </div>
 
-          {/* Card 2: Zero Subscriptions + 30s Free AI (5 cols, Dark Highlight) */}
+          {/* Card 2: Managed Cloud AI Included (5 cols, Dark Highlight) */}
           <div
             data-reveal
             className="md:col-span-6 lg:col-span-5 rounded-3xl bg-slate-950 text-white p-7 sm:p-8 border border-slate-800 shadow-apple flex flex-col justify-between relative overflow-hidden"
@@ -81,23 +83,27 @@ export function BentoFeatures() {
                 <Zap className="w-5 h-5" />
               </div>
               <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
-                $0 al mes. Conecta tu IA gratis en 30 segundos.
+                IA Cloud incluida desde el primer segundo
               </h3>
               <p className="mt-2.5 text-sm text-slate-300 leading-relaxed">
-                Usa las capas gratuitas oficiales de <strong className="text-white">Google Gemini</strong>,{" "}
-                <strong className="text-white">Groq</strong> o inicia sesión en{" "}
-                <strong className="text-white">OpenRouter en 1 clic</strong> (OAuth PKCE) sin copiar claves.
+                Inicia sesión y graba de inmediato. Incluye transcripción de
+                alta fidelidad con{" "}
+                <strong className="text-white">Whisper Large v3</strong> y
+                redacción en streaming con{" "}
+                <strong className="text-white">
+                  fallback automático entre modelos
+                </strong>
+                .
               </p>
             </div>
 
             <div className="mt-6 flex flex-wrap gap-1.5 text-[11px] font-medium">
               {[
-                "Gemini Multimodal",
-                "Groq Whisper + Llama",
-                "OpenRouter 1-Clic",
-                "OpenAI",
-                "Claude",
-                "Ollama Local",
+                "Whisper Large v3",
+                "Streaming SSE en vivo",
+                "Fallback multi-modelo",
+                "Cero llaves API",
+                "60 min/mes gratis",
               ].map((badge) => (
                 <span
                   key={badge}
@@ -109,26 +115,28 @@ export function BentoFeatures() {
             </div>
           </div>
 
-          {/* Card 3: Grabación con Pantalla Bloqueada (4 cols) */}
+          {/* Card 3: Zero-Retention Audio Privacy (4 cols) */}
           <div
             data-reveal
             className="md:col-span-3 lg:col-span-4 rounded-3xl bg-white p-7 border border-slate-200/80 shadow-apple flex flex-col justify-between"
           >
             <div>
-              <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 mb-4">
-                <Lock className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 mb-4">
+                <ShieldCheck className="w-5 h-5" />
               </div>
               <h3 className="text-lg sm:text-xl font-bold tracking-tight text-slate-950">
-                Grabación continua con pantalla bloqueada
+                Privacidad Zero-Retention en Audio
               </h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Servicio nativo en primer plano en Android e iOS. Guarda tu teléfono en el bolsillo durante una clase o reunión larga sin perder ni un segundo de voz.
+                Cada fragmento viaja cifrado directo a Amazon S3, se transcribe
+                y se <strong>elimina de inmediato</strong> tras procesarse, con
+                regla de expiración máxima de 24 horas.
               </p>
             </div>
 
-            <div className="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-500 font-medium flex items-center justify-between">
-              <span>Reproductor integrado</span>
-              <span className="font-mono text-slate-700">1x · 1.25x · 1.5x · 2x</span>
+            <div className="mt-5 pt-4 border-t border-slate-100 text-xs text-emerald-700 font-semibold flex items-center gap-1.5">
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Borrado automático post-transcripción</span>
             </div>
           </div>
 
@@ -145,13 +153,16 @@ export function BentoFeatures() {
                 Escritura en vivo + Visor Diff seguro
               </h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Mira cómo tu nota se redacta en tiempo real al parar el audio. Nunca sobrescribe a ciegas: compara cambios en el visor Diff, consulta la transcripción literal o pulsa <strong>Deshacer</strong>.
+                Mira cómo tu minuta se redacta en tiempo real al finalizar.
+                Nunca sobrescribe tus apuntes previos a ciegas: audita adiciones
+                en el visor <strong>Diff</strong> y consulta la transcripción
+                literal.
               </p>
             </div>
 
             <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs font-semibold text-brand-700">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Respeta tus apuntes previos siempre</span>
+              <span>Historial de revisiones guardado</span>
             </div>
           </div>
 
@@ -168,67 +179,94 @@ export function BentoFeatures() {
                 4 Plantillas inteligentes listas para usar
               </h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Elige en un toque cómo quieres estructurar tu voz: <strong>Apuntes</strong>, <strong>Reunión</strong>, <strong>Clase</strong> o <strong>Dictado limpio</strong>, extrayendo tareas interactivas <code className="px-1 py-0.5 bg-slate-100 rounded text-xs">- [ ]</code>.
+                Elige en un toque cómo estructurar tu voz:{" "}
+                <strong>Reunión</strong>, <strong>Clase</strong>,{" "}
+                <strong>Apuntes</strong> o <strong>Dictado limpio</strong>,
+                extrayendo acuerdos y tareas interactivas{" "}
+                <code className="px-1 py-0.5 bg-slate-100 rounded text-xs">
+                  - [ ]
+                </code>
+                .
               </p>
             </div>
 
             <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-600">
-              <span className="px-2 py-0.5 rounded bg-slate-100">Apuntes</span>
               <span className="px-2 py-0.5 rounded bg-slate-100">Reunión</span>
               <span className="px-2 py-0.5 rounded bg-slate-100">Clase</span>
-              <span className="px-2 py-0.5 rounded bg-slate-100">Dictado limpio</span>
+              <span className="px-2 py-0.5 rounded bg-slate-100">Apuntes</span>
+              <span className="px-2 py-0.5 rounded bg-slate-100">
+                Dictado limpio
+              </span>
             </div>
           </div>
 
-          {/* Card 6: WhatsApp Ready + .ZIP Total Backup (8 cols) */}
+          {/* Card 6: Resiliencia Offline IndexedDB + Organización Cloud (8 cols) */}
           <div
             data-reveal
-            className="md:col-span-3 lg:col-span-8 rounded-3xl bg-white p-7 sm:p-8 border border-slate-200/80 shadow-apple flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6"
+            className="md:col-span-6 lg:col-span-8 rounded-3xl bg-white p-7 sm:p-8 border border-slate-200/80 shadow-apple flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6"
           >
             <div className="max-w-xl">
               <div className="flex items-center gap-2.5 mb-3">
-                <span className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
-                  <MessageCircle className="w-5 h-5" />
+                <span className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+                  <WifiOff className="w-5 h-5" />
                 </span>
                 <span className="w-10 h-10 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700">
-                  <Archive className="w-5 h-5" />
+                  <Search className="w-5 h-5" />
                 </span>
               </div>
               <h3 className="text-lg sm:text-xl font-bold tracking-tight text-slate-950">
-                Listo para WhatsApp en 1 toque y Respaldo Total (.zip)
+                Resiliencia ante cortes de Wi-Fi + Organización Cloud
               </h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Envía minutas o resúmenes a WhatsApp, Telegram o Correo con formato limpio automático (títulos destacados, viñetas <code className="px-1 bg-slate-100 rounded">•</code> y casillas <code className="px-1 bg-slate-100 rounded">☐/☑</code>). Además, exporta documentos <code className="px-1 bg-slate-100 rounded">.md</code> o crea una copia de seguridad completa en <code className="px-1 bg-slate-100 rounded">.zip</code> con todas tus notas, carpetas y audios.
+                Cada segmento de 50 segundos se respalda primero en{" "}
+                <code className="px-1 bg-slate-100 rounded text-xs">
+                  IndexedDB
+                </code>{" "}
+                y se reintenta automáticamente si cae internet. Tus notas
+                quedan sincronizadas en carpetas con colores y búsqueda
+                Full-Text en la nube.
               </p>
             </div>
 
-            <div className="shrink-0 w-full sm:w-52 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 p-3.5 text-xs text-emerald-950 font-mono space-y-1">
-              <div className="font-bold">*Minuta Kickoff*</div>
-              <div>• Entrega fase 1 el viernes</div>
-              <div>☐ Revisar contrato único</div>
-              <div>☑ Aprobar arquitectura</div>
+            <div className="shrink-0 w-full sm:w-56 rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-xs text-slate-800 space-y-1.5">
+              <div className="font-bold text-slate-950">
+                Cola resiliente activa
+              </div>
+              <div className="text-emerald-700 font-medium">
+                ✓ Bloque 1 transcrito y purgado
+              </div>
+              <div className="text-emerald-700 font-medium">
+                ✓ Bloque 2 transcrito y purgado
+              </div>
+              <div className="text-brand-700 font-medium">
+                ↻ Bloque 3 sincronizando...
+              </div>
             </div>
           </div>
 
-          {/* Card 7: Keychain Security & Self-Healing (4 cols) */}
+          {/* Card 7: Quota Transparency & Grace Margin (4 cols) */}
           <div
             data-reveal
             className="md:col-span-6 lg:col-span-4 rounded-3xl bg-white p-7 border border-slate-200/80 shadow-apple flex flex-col justify-between"
           >
             <div>
               <div className="w-10 h-10 rounded-2xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 mb-4">
-                <ShieldCheck className="w-5 h-5" />
+                <Gauge className="w-5 h-5" />
               </div>
               <h3 className="text-lg sm:text-xl font-bold tracking-tight text-slate-950">
-                Llavero seguro + Auto-Curación
+                Cuota transparente con margen de gracia
               </h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Tus claves API se guardan cifradas en el llavero nativo del sistema (<code className="px-1 bg-slate-100 rounded text-xs">SecureStorage</code>) y DuyNote conmuta automáticamente de modelo ante saturación (<code className="px-1 bg-slate-100 rounded text-xs">503/404</code>).
+                Controla tus minutos en tiempo real con avisos preventivos al
+                80% y un <strong>margen de gracia de 10 minutos</strong> para no
+                cortar jamás una reunión que ya empezó.
               </p>
             </div>
-            <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-              <KeyRound className="w-3.5 h-3.5 text-brand-600" />
-              <span>Cifrado nativo en Android, iOS y Windows</span>
+            <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
+              <span>Starter: 60 min/mes</span>
+              <span className="text-brand-700 font-semibold">
+                Pro: 900 min/mes
+              </span>
             </div>
           </div>
         </div>

@@ -2,37 +2,39 @@ import { ChevronDown } from "lucide-react";
 
 const FAQS = [
   {
-    question: "¿DuyNote cobra alguna suscripción mensual o tiene límites ocultos?",
+    question:
+      "¿Cómo funciona el plan gratuito y qué incluye la suscripción DuyNote Pro 15h?",
     answer:
-      "No. DuyNote es 100% libre de pagos mensuales a DTI DuyvesTI. Puedes crear infinitas notas, carpetas, grabaciones y respaldos locales sin pagar nada. Para la transcripción y el enriquecimiento inteligente, conectas directamente tu propia cuenta gratuita de Google Gemini, Groq, OpenRouter (en 1 clic) o incluso tu propio servidor local con Ollama.",
-  },
-  {
-    question: "¿Dónde se guardan mis notas, grabaciones de voz y claves API?",
-    answer:
-      "Tus notas, carpetas y grabaciones de audio viven localmente en el almacenamiento interno de tu dispositivo dentro de una base de datos SQLite con índice FTS5. Tus claves API nunca se guardan en texto plano: se almacenan cifradas mediante el llavero seguro nativo de cada sistema operativo (Android Keystore, iOS Keychain y Credential Locker en Windows).",
+      "Al crear tu cuenta recibes automáticamente 60 minutos gratis al mes para grabar, transcribir y generar Notas Inteligentes sin registrar tarjeta. Si grabas reuniones o clases con frecuencia, DuyNote Pro 15h te entrega 900 minutos (15 horas) mensuales por $12.990 CLP/mes en Chile o US$14/mes internacional, con prioridad de transcripción, margen de gracia de 10 minutos e historial completo de revisiones.",
   },
   {
     question:
-      "¿Por qué se detuvo el audio al bloquear la pantalla de mi teléfono Android y cómo lo evito?",
+      "¿Qué medios de pago aceptan en Chile y en el extranjero, y puedo cancelar cuando quiera?",
     answer:
-      "DuyNote incluye un servicio nativo en primer plano (RecordingForegroundService) diseñado para grabar con pantalla apagada. Sin embargo, algunas capas de fabricantes (Xiaomi MIUI/HyperOS, Samsung, Honor) cierran procesos para ahorrar energía si no das permiso. Para solucionarlo definitivamente: 1) Acepta el permiso de Notificaciones de DuyNote, y 2) Entra en Ajustes → Aplicaciones → DuyNote → Batería y marca 'Sin restricciones'.",
-  },
-  {
-    question: "¿Puedo grabar una clase o reunión presencial si no tengo Wi-Fi ni datos móviles?",
-    answer:
-      "Sí, por supuesto. Al tocar 'Grabar' sin conexión o sin motor configurado, elige la opción 'Solo guardar audio'. DuyNote capturará toda la sesión en tu dispositivo y marcará ese audio como 'Pendiente de IA'. Cuando regreses a casa o tengas internet, abre la lista de audios de la nota y pulsa 'Reprocesar' para transcribirlo y estructurarlo.",
+      "En Chile aceptamos Mercado Pago (tarjetas de débito como CuentaRUT/Redcompra, crédito y saldo Mercado Pago) en pesos chilenos. Para usuarios fuera de Chile aceptamos Lemon Squeezy (tarjetas internacionales, Apple Pay y PayPal) en dólares. No existen contratos de permanencia: puedes cancelar en cualquier momento y mantener tu acceso Pro hasta que termine el ciclo mensual ya pagado.",
   },
   {
     question:
-      "¿Qué ocurre si un modelo gratuito en la nube está saturado (error 503 o 404)?",
+      "¿Cómo graba reuniones de Google Meet, Zoom o Teams sin unir un bot a la videollamada?",
     answer:
-      "DuyNote cuenta con un motor de Auto-Curación integrado. Si el modelo seleccionado en Gemini, Groq u OpenRouter devuelve saturación temporal (503) o cambia de identificador (404), la aplicación prueba automáticamente modelos alternativos compatibles de tu misma cuenta para completar tu nota sin que pierdas tu grabación.",
+      "Desde Chrome o Edge en tu computador, selecciona el modo 'Mic + Pestaña' antes de grabar y elige la pestaña de tu videollamada marcando 'Compartir también el audio de la pestaña'. DuyNote mezcla tu micrófono y el audio de la reunión localmente en el navegador, por lo que nunca aparece un bot externo incómodo en la sala.",
   },
   {
     question:
-      "¿La IA puede borrar por accidente los apuntes que escribí a mano antes de grabar?",
+      "¿Qué ocurre con el audio de mis reuniones? ¿Queda guardado en servidores?",
     answer:
-      "No. Primero, las instrucciones de enriquecimiento de DuyNote están diseñadas para conservar e integrar tus apuntes previos con lo dicho en el audio. Segundo, antes de sobrescribir definitivamente, dispones del visor 'Ver Diff / Transcripción' y de una pila de 'Deshacer' multinivel que restaura tu texto previo al instante.",
+      "Operamos bajo política Zero-Retention para audio. Los fragmentos de voz suben cifrados temporalmente a un bucket privado en Amazon S3 solo mientras se transcriben; apenas termina la transcripción de cada segmento, el archivo de audio se elimina inmediatamente (DeleteObject), respaldado además por una regla automática de borrado máximo en 24 horas. Solo conservamos tus notas Markdown y transcripciones dentro de tu cuenta privada.",
+  },
+  {
+    question:
+      "¿Qué pasa si pierdo conexión a internet o alcanzo el límite de minutos en plena reunión?",
+    answer:
+      "Cada bloque de audio (~50 segundos) se guarda primero en la cola local IndexedDB de tu navegador y se reintenta automáticamente con backoff exponencial en cuanto vuelve tu conexión. Además, DuyNote incluye un margen de gracia de 10 minutos para que nunca se corte de golpe una reunión que ya estaba en curso.",
+  },
+  {
+    question: "¿Tienen aplicación para Android, iOS o Windows?",
+    answer:
+      "De momento el servicio opera 100% a través de nuestra Web App moderna, accesible desde cualquier computador (Windows, macOS, Linux) y navegadores móviles. Las aplicaciones nativas para Android, iOS y Windows se encuentran planificadas como próximos lanzamientos y se sincronizarán con tu misma cuenta y suscripción.",
   },
 ];
 
@@ -42,13 +44,14 @@ export function FaqSection() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         <div data-reveal className="text-center mb-12">
           <p className="text-xs font-semibold uppercase tracking-widest text-brand-600 mb-3">
-            Centro de Ayuda y Solución de Problemas
+            Preguntas Frecuentes · DuyNote Cloud
           </p>
           <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-slate-950">
-            Preguntas frecuentes
+            Resolvemos tus dudas
           </h2>
           <p className="mt-3 text-base text-slate-600">
-            Respuestas claras sobre privacidad, grabación móvil, modelos de IA y respaldos.
+            Respuestas directas sobre planes, pagos, privacidad del audio y
+            captura de reuniones.
           </p>
         </div>
 

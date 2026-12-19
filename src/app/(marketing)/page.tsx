@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
 import { InteractiveManual } from "@/components/InteractiveManual";
 import { InteractiveTransformation } from "@/components/InteractiveTransformation";
+import { PricingSection } from "@/components/PricingSection";
 import { ScrollRevealObserver } from "@/components/ScrollRevealObserver";
 
 export default function DuyNoteLandingPage() {
@@ -18,6 +19,7 @@ export default function DuyNoteLandingPage() {
         <BentoFeatures />
         <InteractiveTransformation />
         <InteractiveManual />
+        <PricingSection />
         <DownloadsHub />
         <FaqSection />
       </main>

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink, ShieldCheck } from "lucide-react";
-import { PLAY_STORE_URL } from "@/lib/storeLinks";
 
 export function Footer() {
   return (
@@ -14,10 +13,12 @@ export function Footer() {
               <span>Sello Oficial DTI DuyvesTI</span>
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-              Desarrollado por DTI DuyvesTI — Soluciones digitales transparentes, sin pagos mensuales.
+              Desarrollado por DTI DuyvesTI — Ingeniería de software y
+              soluciones cloud hechas en Chile.
             </h3>
             <p className="mt-1.5 text-sm text-slate-300 max-w-2xl">
-              ¿Necesitas una plataforma web profesional, software a medida o digitalizar tu empresa con propiedad total del código? Conoce todos nuestros servicios.
+              ¿Necesitas una plataforma web SaaS, integraciones con IA o
+              software a medida para tu empresa? Conoce nuestro trabajo.
             </p>
           </div>
 
@@ -43,10 +44,12 @@ export function Footer() {
                 height={28}
                 className="w-7 h-7 rounded-lg"
               />
-              <span>DuyNote v1.2.2</span>
+              <span>DuyNote Cloud</span>
             </div>
             <p className="text-xs leading-relaxed text-slate-400">
-              Bloc de notas multiplataforma local-first en Markdown con grabación de voz continua y enriquecimiento con IA conectable.
+              Plataforma web de grabación, transcripción y generación en vivo de
+              Notas Inteligentes para reuniones y clases, con privacidad
+              Zero-Retention en audio.
             </p>
           </div>
 
@@ -56,23 +59,35 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <a href="#resumen" className="hover:text-white transition-colors">
+                <a
+                  href="#resumen"
+                  className="hover:text-white transition-colors"
+                >
                   Resumen general
                 </a>
               </li>
               <li>
-                <a href="#funciones" className="hover:text-white transition-colors">
-                  Características Local-First
+                <a
+                  href="#funciones"
+                  className="hover:text-white transition-colors"
+                >
+                  Ventajas DuyNote Cloud
                 </a>
               </li>
               <li>
-                <a href="#transformacion" className="hover:text-white transition-colors">
-                  Plantillas Antes y Después
+                <a
+                  href="#transformacion"
+                  className="hover:text-white transition-colors"
+                >
+                  Plantillas IA Antes y Después
                 </a>
               </li>
               <li>
-                <a href="#descargas" className="hover:text-white transition-colors">
-                  Descargar gratis (v1.2.2)
+                <a
+                  href="#precios"
+                  className="hover:text-white transition-colors"
+                >
+                  Planes y Suscripción
                 </a>
               </li>
             </ul>
@@ -80,22 +95,23 @@ export function Footer() {
 
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-3">
-              Manual de Usuario
+              Recursos
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <a href="#manual" className="hover:text-white transition-colors">
-                  Guía paso a paso
+                <a
+                  href="#como-funciona"
+                  className="hover:text-white transition-colors"
+                >
+                  Cómo funciona paso a paso
                 </a>
               </li>
               <li>
-                <a href="#configurar-ia" className="hover:text-white transition-colors">
-                  Conectar IA gratis en 30 s
-                </a>
-              </li>
-              <li>
-                <a href="#faq" className="hover:text-white transition-colors">
-                  Grabación en pantalla bloqueada
+                <a
+                  href="#plataformas"
+                  className="hover:text-white transition-colors"
+                >
+                  Web App y Próximos lanzamientos
                 </a>
               </li>
               <li>
@@ -103,14 +119,38 @@ export function Footer() {
                   Preguntas frecuentes (FAQ)
                 </a>
               </li>
+              <li>
+                <Link
+                  href="/login"
+                  className="hover:text-white transition-colors font-medium text-slate-200"
+                >
+                  Acceder a mi cuenta
+                </Link>
+              </li>
             </ul>
           </div>
 
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-3">
-              Ecosistema DTI DuyvesTI
+              Legal y DTI DuyvesTI
             </h4>
             <ul className="space-y-2 text-xs">
+              <li>
+                <Link
+                  href="/privacidad"
+                  className="hover:text-white transition-colors font-medium text-slate-200"
+                >
+                  Política de Privacidad
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/terminos"
+                  className="hover:text-white transition-colors font-medium text-slate-200"
+                >
+                  Términos del Servicio
+                </Link>
+              </li>
               <li>
                 <a
                   href="https://duyvesti.vercel.app/"
@@ -124,31 +164,10 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href={PLAY_STORE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-white transition-colors"
-                >
-                  <span>DuyNote en Google Play</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              </li>
-              <li>
-                <Link
-                  href="/privacidad"
-                  className="hover:text-white transition-colors font-medium text-slate-200"
-                >
-                  Política de Privacidad
-                </Link>
-              </li>
-              <li>
-                <a
-                  href="https://duyvesti.vercel.app/#contacto"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="mailto:duyvesti@gmail.com"
                   className="hover:text-white transition-colors"
                 >
-                  Contacto y Soporte
+                  Contacto: duyvesti@gmail.com
                 </a>
               </li>
             </ul>
@@ -157,9 +176,10 @@ export function Footer() {
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
           <p>
-            © {new Date().getFullYear()} DTI DuyvesTI (`com.duyvesti.duynote`). Todos los derechos reservados.
+            © {new Date().getFullYear()} DTI DuyvesTI · DuyNote Cloud. Todos los
+            derechos reservados.
           </p>
-          <p>Hecho en Chile · Tus notas viven en tu dispositivo.</p>
+          <p>Hecho en Chile · Audio efímero con privacidad por diseño.</p>
         </div>
       </div>
     </footer>

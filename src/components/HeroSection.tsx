@@ -1,23 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
-  BookOpen,
   Check,
   CheckCircle2,
   Clock,
-  Folder,
+  Cloud,
   GitCompare,
-  Lock,
   Mic,
+  Monitor,
   Pin,
-  Play,
   RotateCcw,
   Search,
-  Share2,
+  ShieldCheck,
+  Smartphone,
   Sparkles,
 } from "lucide-react";
-import { PLAY_STORE_URL } from "@/lib/storeLinks";
 
 type DemoStage = "recording" | "streaming" | "diff";
 
@@ -26,17 +25,17 @@ export function HeroSection() {
   const [tasks, setTasks] = useState([
     {
       id: 1,
-      text: "Enviar propuesta técnica sin mensualidades al cliente el jueves",
+      text: "Enviar propuesta comercial actualizada al cliente el jueves",
       done: true,
     },
     {
       id: 2,
-      text: "Incluir migración de base de datos local y respaldo .zip",
+      text: "Validar accesos al entorno de pruebas con Operaciones",
       done: false,
     },
     {
       id: 3,
-      text: "Confirmar reunión de cierre por WhatsApp con el equipo",
+      text: "Compartir minuta ejecutiva y responsables con el equipo",
       done: false,
     },
   ]);
@@ -67,9 +66,9 @@ export function HeroSection() {
               alt=""
               width={18}
               height={18}
-              className="w-4.5 h-4.5 rounded"
+              className="w-[18px] h-[18px] rounded"
             />
-            <span>Nuevo DuyNote v1.2.2 · Por DTI DuyvesTI</span>
+            <span>DuyNote Cloud 2.0 · IA para Reuniones y Clases</span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl lg:text-[68px] font-bold tracking-[-0.035em] leading-[1.05] text-slate-950">
@@ -80,51 +79,51 @@ export function HeroSection() {
           </h1>
 
           <p className="mt-6 text-lg sm:text-xl text-slate-600 leading-relaxed font-normal max-w-2xl mx-auto">
-            Bloc de notas inteligente <strong className="font-semibold text-slate-900">local-first en Markdown</strong> con grabación de voz en pantalla bloqueada y enriquecimiento en vivo usando tu propia IA.{" "}
+            Captura tu micrófono o el audio de tus reuniones en{" "}
+            <strong className="font-semibold text-slate-900">
+              Google Meet, Zoom y Teams sin bots invasivos
+            </strong>
+            , transcribe con alta fidelidad y recibe{" "}
+            <strong className="font-semibold text-slate-900">
+              Notas Inteligentes en Markdown
+            </strong>{" "}
+            en vivo. Empieza hoy en la Web con{" "}
             <span className="text-slate-950 font-semibold">
-              $0 en suscripciones mensuales.
+              60 minutos gratis cada mes.
             </span>
           </p>
 
           {/* Dual Primary CTAs */}
           <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-            <a
-              href={PLAY_STORE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/login"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold text-base px-7 py-3.5 shadow-lg shadow-brand-600/25 transition-all"
             >
-              <Play className="w-4 h-4 fill-current" />
-              <span>Obtener en Google Play (Android)</span>
-            </a>
+              <Sparkles className="w-4 h-4" />
+              <span>Empezar gratis en la Web</span>
+            </Link>
 
             <a
-              href="#manual"
+              href="#precios"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-slate-50 text-slate-900 font-semibold text-base px-7 py-3.5 border border-slate-300/90 shadow-sm transition-all"
             >
-              <BookOpen className="w-4.5 h-4.5 text-brand-600" />
-              <span>Ver Manual de Uso →</span>
+              <span>Ver planes y precios →</span>
             </a>
           </div>
 
           {/* Platform Pills */}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-500 font-medium">
             <span className="text-brand-700 font-semibold">
-              Disponible en Google Play (~23 MB)
+              Disponible hoy en Web (Escritorio y Móvil)
             </span>
             <span className="text-slate-300">•</span>
             <span className="inline-flex items-center gap-1">
               <Clock className="w-3 h-3 text-slate-400" />
-              iOS (Próximamente)
-            </span>
-            <span className="text-slate-300">•</span>
-            <span className="inline-flex items-center gap-1">
-              <Clock className="w-3 h-3 text-slate-400" />
-              Windows (Próximamente)
+              Apps nativas Android, iOS y Windows (Próximos lanzamientos)
             </span>
             <span className="text-slate-300">•</span>
             <span className="text-emerald-700 font-semibold">
-              100% libre de mensualidades
+              60 min/mes gratis incluidos
             </span>
           </div>
         </div>
@@ -139,12 +138,12 @@ export function HeroSection() {
               [
                 {
                   id: "recording",
-                  label: "1. Grabando voz + apuntes",
+                  label: "1. Grabando Mic + Pestaña",
                   icon: Mic,
                 },
                 {
                   id: "streaming",
-                  label: "2. Escritura IA en vivo",
+                  label: "2. Nota Inteligente en vivo",
                   icon: Sparkles,
                 },
                 {
@@ -174,9 +173,9 @@ export function HeroSection() {
             })}
           </div>
 
-          {/* Dual Hardware Mockup: Desktop App Window + Mobile Locked Screen Companion */}
+          {/* Dual Hardware Mockup: Desktop Web App Window + Mobile Web Companion */}
           <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-            {/* Desktop DuyNote Window */}
+            {/* Desktop DuyNote Cloud Window */}
             <div className="lg:col-span-8 rounded-3xl bg-white border border-slate-200/90 shadow-apple-lg overflow-hidden">
               {/* Window Top Bar */}
               <div className="bg-slate-50 border-b border-slate-200/80 px-4 py-3 flex items-center justify-between gap-3">
@@ -190,33 +189,33 @@ export function HeroSection() {
                       alt=""
                       className="w-4 h-4 rounded"
                     />
-                    DuyNote v1.2.2
+                    DuyNote Cloud
                   </span>
                 </div>
 
                 <div className="hidden sm:flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-[11px] text-slate-400 w-56">
                   <Search className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Buscar en notas y audios (FTS5)...</span>
+                  <span>Buscar en notas y transcripciones...</span>
                 </div>
 
                 <div className="flex items-center gap-1.5 text-[11px] font-medium">
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                    <Monitor className="w-3 h-3" />
+                    Mic + Pestaña · Meet
+                  </span>
                   <span className="px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-200/70">
                     Plantilla: Reunión
-                  </span>
-                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                    <Share2 className="w-3 h-3" />
-                    WhatsApp
                   </span>
                 </div>
               </div>
 
               {/* App Split Body */}
               <div className="grid grid-cols-1 sm:grid-cols-12 min-h-[370px]">
-                {/* Left Sidebar: Folders & Notes */}
+                {/* Left Sidebar: Cloud Folders & Notes */}
                 <div className="hidden sm:flex sm:col-span-4 border-r border-slate-100 bg-slate-50/60 p-3.5 flex-col justify-between">
                   <div>
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                      Carpetas locales
+                      Mis carpetas
                     </div>
                     <ul className="space-y-1 text-xs font-medium">
                       <li className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-brand-50/90 text-brand-700">
@@ -251,17 +250,17 @@ export function HeroSection() {
                         <Pin className="w-3 h-3 text-brand-600 shrink-0" />
                       </div>
                       <p className="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                        Acuerdos clave, presupuesto único y checklist de entrega...
+                        Acuerdos de lanzamiento Q1, presupuesto aprobado y responsables...
                       </p>
                     </div>
                   </div>
 
                   <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-500">
                     <span className="flex items-center gap-1">
-                      <Folder className="w-3.5 h-3.5 text-brand-600" />
-                      SQLite Local
+                      <Cloud className="w-3.5 h-3.5 text-brand-600" />
+                      Sincronizado
                     </span>
-                    <span>Respaldo .zip listo</span>
+                    <span>S3 Audio Efímero</span>
                   </div>
                 </div>
 
@@ -278,17 +277,17 @@ export function HeroSection() {
                         </span>
                       </div>
                       <h3 className="text-lg font-bold text-slate-900">
-                        Reunión Kickoff Portal Cliente
+                        Reunión Kickoff — Portal Comercial Q1
                       </h3>
                       <div className="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-slate-700 space-y-1.5">
-                        <p>- Cliente prefiere pago único sin mensualidades</p>
-                        <p>- Entregar avance el jueves</p>
+                        <p>- Cliente aprueba alcance fase 1 y fecha piloto</p>
+                        <p>- Entregar propuesta comercial actualizada el jueves</p>
                         <p className="text-brand-600 animate-pulse">
-                          ▍ Escribiendo mientras el micrófono captura la conversación...
+                          ▍ Mezclando tu micrófono + audio de Google Meet sin bots...
                         </p>
                       </div>
                       <p className="mt-3 text-xs text-slate-500 leading-relaxed">
-                        Puedes escribir ideas sueltas antes o durante la grabación. Al detener el audio, DuyNote fusionará tu voz con tus apuntes sin borrar nada.
+                        Anota ideas clave antes o durante la llamada. Al detener, DuyNote fusiona tu voz y la del equipo con tus apuntes sin borrar nada.
                       </p>
                     </div>
                   )}
@@ -299,7 +298,7 @@ export function HeroSection() {
                       <div className="mb-3.5 p-2 rounded-xl bg-brand-50/90 border border-brand-200 flex flex-wrap items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800">
                           <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-                          Enriquecido en 2.8 s (Gemini Flash)
+                          Nota Inteligente generada en vivo · Whisper v3 + IA Cloud
                         </span>
                         <div className="flex items-center gap-1.5">
                           <button
@@ -311,10 +310,10 @@ export function HeroSection() {
                           </button>
                           <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-brand-600 text-white text-[11px] font-semibold">
                             <Check className="w-3 h-3" />
-                            Aceptar
+                            Guardada
                           </span>
                           <span
-                            title="Deshacer multinivel"
+                            title="Historial de revisiones"
                             className="p-1 rounded-lg bg-white border border-slate-200 text-slate-600"
                           >
                             <RotateCcw className="w-3 h-3" />
@@ -323,11 +322,11 @@ export function HeroSection() {
                       </div>
 
                       <h3 className="text-lg font-bold text-slate-900">
-                        Reunión Kickoff — Portal Cliente
+                        Reunión Kickoff — Portal Comercial Q1
                       </h3>
                       <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
                         <strong className="text-slate-900">Resumen ejecutivo:</strong>{" "}
-                        Se acordó desarrollar la plataforma bajo modalidad de pago único con propiedad total del código y despliegue en Vercel.
+                        Se validó el alcance de la fase 1 con Operaciones y el cronograma de salida a piloto para este mes, definiendo responsables y fechas de entrega.
                       </p>
 
                       <div className="mt-3">
@@ -385,16 +384,16 @@ export function HeroSection() {
 
                       <div className="space-y-2 text-xs font-mono bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                         <div className="text-slate-600">
-                          • Cliente prefiere pago único sin mensualidades{" "}
+                          • Cliente aprueba alcance fase 1 y fecha piloto{" "}
                           <span className="text-[10px] font-sans px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">
                             Apunte tuyo conservado
                           </span>
                         </div>
                         <div className="bg-emerald-50 text-emerald-900 px-2 py-1 rounded border-l-2 border-emerald-500">
-                          + Resumen ejecutivo de acuerdos y arquitectura local
+                          + Resumen ejecutivo de acuerdos y cronograma Q1
                         </div>
                         <div className="bg-emerald-50 text-emerald-900 px-2 py-1 rounded border-l-2 border-emerald-500">
-                          + - [ ] Incluir migración de base de datos local y respaldo .zip
+                          + - [ ] Validar accesos al entorno de pruebas con Operaciones
                         </div>
                       </div>
 
@@ -402,7 +401,7 @@ export function HeroSection() {
                         <strong className="text-slate-800">
                           Transcripción literal guardada:
                         </strong>{" "}
-                        “...entonces quedamos en enviar la propuesta sin cobros mensuales el jueves e incluir también la migración local y el respaldo en zip...”
+                        “...entonces quedamos en enviar la propuesta comercial actualizada el jueves y que Operaciones valide los accesos al entorno de pruebas antes de cerrar...”
                       </div>
                     </div>
                   )}
@@ -417,24 +416,24 @@ export function HeroSection() {
                       </div>
                       <div>
                         <div className="text-xs font-semibold text-slate-900">
-                          WAV PCM 16 kHz · Guardado en dispositivo
+                          Captura Web 96 kbps · Micrófono + Pestaña
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          Reproductor integrado · Velocidad 1x · 1.25x · 1.5x · 2x
+                          Privacidad Zero-Retention: audio purgado de S3 tras transcribir
                         </div>
                       </div>
                     </div>
 
                     <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      Auto-guardado
+                      Sincronizado
                     </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Mobile Companion Card: Locked Screen Recording */}
+            {/* Mobile Web Companion Card: Resilient Browser Capture */}
             <div className="lg:col-span-4 rounded-3xl bg-apple-dark text-white p-6 shadow-apple-dark border border-slate-800 relative overflow-hidden">
               <div
                 aria-hidden="true"
@@ -442,22 +441,22 @@ export function HeroSection() {
               />
               <div className="flex items-center justify-between text-xs text-slate-400 mb-5">
                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-300">
-                  <Lock className="w-3.5 h-3.5 text-brand-400" />
-                  Pantalla bloqueada · Móvil
+                  <Smartphone className="w-3.5 h-3.5 text-brand-400" />
+                  Web Móvil · Wake Lock activo
                 </span>
-                <span>22:45</span>
+                <span>En vivo</span>
               </div>
 
               <div className="text-center py-3">
-                <div className="text-3xl font-light tracking-tight text-white">
-                  Miércoles, 29 Nov
+                <div className="text-2xl font-semibold tracking-tight text-white">
+                  Reunión presencial
                 </div>
                 <div className="text-xs text-slate-400 mt-1">
-                  El micrófono sigue capturando sin cortes
+                  Capturando desde tu navegador móvil sin instalar nada
                 </div>
               </div>
 
-              {/* Android / iOS Foreground Notification Pill */}
+              {/* Active Recording Status Pill */}
               <div className="mt-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -468,10 +467,10 @@ export function HeroSection() {
                     />
                     <div>
                       <div className="text-xs font-semibold text-white">
-                        DuyNote · Grabación activa
+                        DuyNote Cloud · Grabando
                       </div>
                       <div className="text-[11px] text-slate-300 mt-0.5">
-                        Capturando voz en segundo plano · 14:38
+                        Segmento 3 transcrito · 14:38
                       </div>
                     </div>
                   </div>
@@ -485,15 +484,15 @@ export function HeroSection() {
 
               <ul className="mt-5 space-y-2 text-xs text-slate-300">
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-brand-400 shrink-0" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-brand-400 shrink-0" />
                   <span>
-                    Guarda en tu teléfono incluso si apagas la pantalla o cambias de app.
+                    <strong>Screen Wake Lock</strong> + cola <strong>IndexedDB</strong>: si cae la señal móvil, tus fragmentos se reintentan solos al volver.
                   </span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-brand-400 shrink-0" />
+                  <Clock className="w-3.5 h-3.5 text-brand-400 shrink-0" />
                   <span>
-                    ¿Sin Wi-Fi ni datos? Usa <strong>“Solo guardar audio”</strong> y enriquece después.
+                    Apps nativas para <strong>Android, iOS y Windows</strong> llegarán próximamente sincronizadas con tu misma cuenta.
                   </span>
                 </li>
               </ul>

@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Download, Menu, Sparkles, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, LogIn, Menu, Sparkles, X } from "lucide-react";
 
 const NAV_ITEMS = [
   { label: "Resumen", href: "#resumen" },
-  { label: "Funciones", href: "#funciones" },
-  { label: "Antes y Después", href: "#transformacion" },
-  { label: "Manual de Uso", href: "#manual" },
-  { label: "Configurar IA", href: "#configurar-ia" },
+  { label: "Ventajas", href: "#funciones" },
+  { label: "Plantillas IA", href: "#transformacion" },
+  { label: "Cómo Funciona", href: "#como-funciona" },
+  { label: "Planes", href: "#precios" },
+  { label: "Plataformas", href: "#plataformas" },
   { label: "FAQ", href: "#faq" },
 ];
 
@@ -17,7 +19,7 @@ export function AppleNavbar() {
 
   return (
     <>
-      {/* 1. Top Global Bar — Discreet Apple-style ecosystem header */}
+      {/* 1. Top Global Bar — Discreet ecosystem header */}
       <div className="bg-slate-950 text-slate-300 text-xs border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-9 flex items-center justify-between gap-4">
           <a
@@ -30,7 +32,7 @@ export function AppleNavbar() {
             <span>DTI DuyvesTI</span>
             <span className="hidden sm:inline text-slate-500">·</span>
             <span className="hidden sm:inline text-slate-400">
-              Soluciones digitales sin suscripciones
+              Productividad e IA aplicada en la nube
             </span>
           </a>
 
@@ -45,13 +47,13 @@ export function AppleNavbar() {
             </a>
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-brand-600/20 text-brand-300 border border-brand-500/30 font-medium">
               <Sparkles className="w-3 h-3" />
-              Estable v1.2.2
+              DuyNote Cloud 2.0
             </span>
           </div>
         </div>
       </div>
 
-      {/* 2. Sticky Product Sub-Navbar — Glassmorphism Apple Product Bar */}
+      {/* 2. Sticky Product Sub-Navbar */}
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200/80 supports-[backdrop-filter]:bg-white/75">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <a
@@ -63,14 +65,14 @@ export function AppleNavbar() {
               alt="Ícono de DuyNote"
               width={30}
               height={30}
-              className="w-7.5 h-7.5 rounded-lg shadow-sm group-hover:scale-105 transition-transform"
+              className="w-[30px] h-[30px] rounded-lg shadow-sm group-hover:scale-105 transition-transform"
             />
             <div className="flex items-baseline gap-1.5">
               <span className="text-lg font-semibold tracking-tight text-slate-950">
                 DuyNote
               </span>
-              <span className="text-[11px] font-medium text-slate-400 hidden sm:inline">
-                v1.2.2
+              <span className="text-[11px] font-medium text-brand-600 hidden sm:inline">
+                Cloud
               </span>
             </div>
           </a>
@@ -78,7 +80,7 @@ export function AppleNavbar() {
           {/* Desktop Navigation */}
           <nav
             aria-label="Navegación de DuyNote"
-            className="hidden lg:flex items-center gap-6 text-xs font-medium text-slate-600"
+            className="hidden lg:flex items-center gap-5 text-xs font-medium text-slate-600"
           >
             {NAV_ITEMS.map((item) => (
               <a
@@ -92,14 +94,22 @@ export function AppleNavbar() {
           </nav>
 
           {/* Right CTA + Mobile Toggle */}
-          <div className="flex items-center gap-2.5">
-            <a
-              href="#descargas"
-              className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-medium px-4 py-1.5 shadow-sm shadow-brand-600/25 transition-all"
+          <div className="flex items-center gap-2">
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-800 text-xs font-semibold px-3.5 py-1.5 transition-all"
             >
-              <Download className="w-3.5 h-3.5" />
-              <span>Descargar gratis</span>
-            </a>
+              <LogIn className="w-3.5 h-3.5" />
+              <span>Iniciar sesión</span>
+            </Link>
+
+            <Link
+              href="/notes"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-semibold px-4 py-1.5 shadow-sm shadow-brand-600/25 transition-all"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Probar 60 min gratis</span>
+            </Link>
 
             <button
               type="button"
@@ -131,6 +141,16 @@ export function AppleNavbar() {
                   {item.label}
                 </a>
               ))}
+              <div className="pt-3 flex flex-col gap-2">
+                <Link
+                  href="/notes"
+                  onClick={() => setMobileOpen(false)}
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold py-2.5"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>Probar 60 min gratis</span>
+                </Link>
+              </div>
               <a
                 href="https://duyvesti.vercel.app/"
                 target="_blank"

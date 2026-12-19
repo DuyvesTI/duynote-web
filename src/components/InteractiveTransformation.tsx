@@ -38,7 +38,7 @@ const TEMPLATES: TemplateExample[] = [
       "- Preguntar por fotos de productos",
     ],
     spokenAudio:
-      "“Eh... estuve hablando con Rodrigo sobre el catálogo de la ferretería. Me dijo que tienen unos 400 productos en Excel, así que conviene armar un importador limpio sin pagar plugins mensuales. Hay que pedirle el archivo CSV mañana y definir los colores corporativos antes del viernes...”",
+      "“Eh... estuve hablando con Rodrigo sobre el catálogo de la ferretería. Me dijo que tienen unos 400 productos en Excel, así que conviene armar un importador limpio con actualización automática de inventario desde planilla CSV. Hay que pedirle el archivo mañana y definir los colores corporativos antes del viernes...”",
     duration: "01:18",
     outputTitle: "Catálogo Web Ferretería — Ideas y Próximos Pasos",
     outputSections: [
@@ -46,7 +46,7 @@ const TEMPLATES: TemplateExample[] = [
         heading: "Ideas clave integradas",
         bullets: [
           "Rediseño del catálogo web para ~400 productos actuales en planilla Excel.",
-          "Implementar importador directo desde CSV sin depender de plugins con cobro mensual.",
+          "Implementar importador directo con actualización automática de inventario desde planilla CSV.",
           "Coordinar entrega de fotografías de productos e identidad visual.",
         ],
       },
@@ -56,7 +56,7 @@ const TEMPLATES: TemplateExample[] = [
       "Definir paleta de colores corporativos antes del viernes",
     ],
     whatsappPreview:
-      "*Catálogo Web Ferretería — Ideas y Próximos Pasos*\n\n*Ideas clave integradas*\n• Rediseño del catálogo web para ~400 productos actuales en planilla Excel.\n• Implementar importador directo desde CSV sin depender de plugins con cobro mensual.\n\n*Tareas*\n☐ Solicitar planilla CSV y fotos de productos a Rodrigo mañana\n☐ Definir paleta de colores corporativos antes del viernes",
+      "*Catálogo Web Ferretería — Ideas y Próximos Pasos*\n\n*Ideas clave integradas*\n• Rediseño del catálogo web para ~400 productos actuales en planilla Excel.\n• Implementar importador directo con actualización automática de inventario desde planilla CSV.\n\n*Tareas*\n☐ Solicitar planilla CSV y fotos de productos a Rodrigo mañana\n☐ Definir paleta de colores corporativos antes del viernes",
   },
   {
     key: "meeting",
@@ -68,7 +68,7 @@ const TEMPLATES: TemplateExample[] = [
       "- Lanzamiento piloto: 15 de diciembre",
     ],
     spokenAudio:
-      "“Bueno, cerrando la reunión con Camila y Diego: aprobamos salir con el piloto el 15 de diciembre. Operaciones validará los perfiles de usuario esta semana y TI dejará configurado el respaldo automático el miércoles. Nadie quiere costos recurrentes ocultos, todo queda documentado...”",
+      "“Bueno, cerrando la reunión con Camila y Diego: aprobamos salir con el piloto el 15 de diciembre. Operaciones validará los perfiles de usuario esta semana y TI dejará configurado el respaldo automático el miércoles. Con el cronograma de despliegue validado por ambos equipos, todo queda documentado...”",
     duration: "04:42",
     outputTitle: "Minuta de Reunión — Lanzamiento Piloto Operaciones",
     outputSections: [
@@ -82,7 +82,7 @@ const TEMPLATES: TemplateExample[] = [
       {
         heading: "Acuerdos cerrados",
         bullets: [
-          "Arquitectura transparente sin costos recurrentes ocultos y documentación entregable.",
+          "Cronograma de despliegue validado por Operaciones y TI con documentación entregable.",
         ],
       },
     ],
@@ -99,33 +99,33 @@ const TEMPLATES: TemplateExample[] = [
     subtitle: "Idea central, conceptos explicados y repaso",
     icon: BookOpen,
     quickNotes: [
-      "- Índices B-Tree vs FTS5 en SQLite",
+      "- Índices B-Tree vs PostgreSQL Full-Text Search (GIN)",
       "- Entra en la prueba del martes",
     ],
     spokenAudio:
-      "“...entonces recuerden para la prueba del martes: un índice B-Tree normal acelera búsquedas exactas o por prefijo, pero si buscan una palabra en medio de un párrafo largo hace un escaneo completo. En cambio FTS5 crea un índice invertido por tokens, permitiendo buscar dentro de miles de notas en milisegundos...”",
+      "“...entonces recuerden para la prueba del martes: un índice B-Tree normal acelera búsquedas exactas o por prefijo, pero si buscan una palabra en medio de un párrafo largo hace un escaneo completo. En cambio PostgreSQL Full-Text Search con tsvector e índices GIN crea un índice invertido por tokens, permitiendo buscar dentro de miles de notas en milisegundos...”",
     duration: "12:05",
-    outputTitle: "Bases de Datos — Índices B-Tree vs. Búsqueda FTS5",
+    outputTitle: "Bases de Datos — Índices B-Tree vs. Full-Text Search (GIN)",
     outputSections: [
       {
         heading: "Idea central de la clase",
         bullets: [
-          "Diferencia de rendimiento entre árboles B-Tree tradicionales e índices invertidos de texto completo (FTS5) en SQLite.",
+          "Diferencia de rendimiento entre árboles B-Tree tradicionales e índices invertidos GIN con tsvector en PostgreSQL.",
         ],
       },
       {
         heading: "Conceptos clave explicados",
         bullets: [
           "Índice B-Tree: Óptimo para igualdades, rangos numéricos y prefijos; lento al buscar palabras intermedias (requiere full scan).",
-          "Motor FTS5: Construye un índice invertido por palabras (tokens) que localiza términos en textos extensos en milisegundos.",
+          "PostgreSQL Full-Text Search (tsvector + GIN): Construye un índice invertido por lexemas que localiza términos en textos extensos en milisegundos.",
         ],
       },
     ],
     outputTasks: [
-      "Repasar ejemplos prácticos de tablas virtuales FTS5 para la prueba del martes",
+      "Repasar ejemplos prácticos de índices GIN y tsvector para la prueba del martes",
     ],
     whatsappPreview:
-      "*Bases de Datos — Índices B-Tree vs. Búsqueda FTS5*\n\n*Conceptos clave*\n• Índice B-Tree: Óptimo para rangos y prefijos.\n• Motor FTS5: Índice invertido por tokens para búsquedas instantáneas en texto largo.\n\n*Repaso*\n☐ Estudiar tablas virtuales FTS5 para la prueba del martes",
+      "*Bases de Datos — Índices B-Tree vs. Full-Text Search (GIN)*\n\n*Conceptos clave*\n• Índice B-Tree: Óptimo para rangos y prefijos.\n• Full-Text Search (tsvector + GIN): Índice invertido por lexemas para búsquedas instantáneas en texto largo.\n\n*Repaso*\n☐ Estudiar índices GIN y tsvector para la prueba del martes",
   },
   {
     key: "cleanDictation",
@@ -259,7 +259,7 @@ export function InteractiveTransformation() {
             <div className="mt-6 pt-4 border-t border-white/10 text-xs text-slate-400 flex items-center justify-between">
               <span>Muletillas y pausas detectadas</span>
               <span className="text-emerald-400 font-medium">
-                Audio original respaldado
+                Audio efímero purgado tras transcribir
               </span>
             </div>
           </div>
