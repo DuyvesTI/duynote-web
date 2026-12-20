@@ -120,8 +120,8 @@ export default function PrivacyPolicyPage() {
                   3. Pagos Seguros Externos
                 </p>
                 <p className="mt-1 text-slate-300 text-xs leading-relaxed">
-                  Procesados exclusivamente por Mercado Pago (Chile) y Lemon
-                  Squeezy (Internacional). DuyNote jamás almacena datos de tu
+                  Procesados exclusivamente por Mercado Pago (Chile) y Paddle
+                  (Internacional). DuyNote jamás almacena datos de tu
                   tarjeta.
                 </p>
               </div>
@@ -240,7 +240,7 @@ export default function PrivacyPolicyPage() {
                 Cuando contratas el plan <strong>DuyNote Pro 15h</strong>, el
                 cobro se realiza en la pasarela certificada correspondiente a tu
                 región: <strong>Mercado Pago</strong> (pagos en CLP en Chile) o{" "}
-                <strong>Lemon Squeezy</strong> (pagos internacionales en USD).
+                <strong>Paddle</strong> (pagos internacionales en USD).
                 DuyNote únicamente recibe el estado de tu suscripción (activa,
                 renovada o cancelada) y nunca tiene acceso a los números
                 completos de tus tarjetas ni códigos de seguridad.

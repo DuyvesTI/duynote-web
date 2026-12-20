@@ -13,7 +13,10 @@ import { getPlanQuotaSeconds } from "./plans";
 
 export interface NormalizedWebhookEvent {
   eventId: string;
-  provider: Extract<BillingProvider, "mercadopago" | "reveniu" | "lemonsqueezy">;
+  provider: Extract<
+    BillingProvider,
+    "mercadopago" | "paddle" | "reveniu" | "lemonsqueezy"
+  >;
   eventType: string;
   rawPayload: string;
   userId?: string | null;

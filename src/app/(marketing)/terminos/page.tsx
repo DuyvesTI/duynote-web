@@ -14,7 +14,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 export const metadata: Metadata = {
   title: "Términos y Condiciones — DuyNote Cloud | DTI DuyvesTI",
   description:
-    "Términos y Condiciones de uso y suscripción de DuyNote Cloud (DTI DuyvesTI). Planes, cuotas mensuales, facturación con Mercado Pago y Lemon Squeezy, cancelación y propiedad intelectual.",
+    "Términos y Condiciones de uso y suscripción de DuyNote Cloud (DTI DuyvesTI). Planes, cuotas mensuales, facturación con Mercado Pago y Paddle, cancelación y propiedad intelectual.",
 };
 
 export default function TermsOfServicePage() {
@@ -130,7 +130,7 @@ export default function TermsOfServicePage() {
                   <strong>$12.990 CLP/mes</strong> en Chile (procesado vía{" "}
                   <strong>Mercado Pago</strong>) o <strong>US$14/mes</strong>{" "}
                   para clientes internacionales (procesado vía{" "}
-                  <strong>Lemon Squeezy</strong>).
+                  <strong>Paddle</strong>).
                 </li>
                 <li>
                   <strong>Margen de gracia:</strong> otorgamos un margen

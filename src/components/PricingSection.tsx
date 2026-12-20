@@ -58,7 +58,7 @@ export function PricingSection() {
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
-              <span>Internacional (USD) · Lemon Squeezy</span>
+              <span>Internacional (USD) · Paddle</span>
             </button>
           </div>
         </div>
@@ -144,7 +144,7 @@ export function PricingSection() {
                 <p className="mt-2 text-xs text-brand-200/90">
                   {currency === "CLP"
                     ? "Pago mensual vía Mercado Pago (Débito, CuentaRUT, Crédito o Saldo MP)."
-                    : "Pago mensual vía Lemon Squeezy (Tarjetas internacionales, Apple Pay, PayPal)."}
+                    : "Pago mensual vía Paddle (Tarjetas internacionales, Apple Pay, Google Pay y PayPal)."}
                 </p>
                 <ul className="mt-6 space-y-2.5 text-xs text-slate-200">
                   {PLANS.pro_15h.features.map((f) => (

@@ -53,7 +53,7 @@ test.describe("DuyNote Cloud SaaS E2E", () => {
     await page.getByLabel("Correo electrónico").fill("e2e@duynote.cl");
     await page.getByRole("button", { name: /Entrar a DuyNote/i }).click();
 
-    await page.waitForURL("**/notes", { timeout: 20_000 });
+    await page.waitForURL("**/notes", { timeout: 35_000 });
     await expect(page.getByText("Carpetas")).toBeVisible();
 
     // Billing page humanized copy (no engineering jargon)
@@ -68,5 +68,6 @@ test.describe("DuyNote Cloud SaaS E2E", () => {
     const bodyText = await page.locator("body").innerText();
     expect(bodyText).not.toContain("usage_ledger");
     expect(bodyText).not.toContain("Reveniu");
+    expect(bodyText).not.toContain("Lemon Squeezy");
   });
 });

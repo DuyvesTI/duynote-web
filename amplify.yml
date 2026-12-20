@@ -7,7 +7,7 @@ frontend:
         - npm ci
     build:
       commands:
-        - env | grep -E '^(DATABASE_URL|NEXT_PUBLIC_|COGNITO_|S3_|AWS_S3_|STORAGE_MODE|AUTH_MODE|STT_|LLM_|GROQ_|DEEPGRAM_|GEMINI_|OPENAI_|MERCADOPAGO_|REVENIU_|LEMONSQUEEZY_|QUOTA_)' >> .env.production || true
+        - env | grep -E '^(DATABASE_URL|NEXT_PUBLIC_|COGNITO_|S3_|AWS_S3_|STORAGE_MODE|AUTH_MODE|STT_|LLM_|GROQ_|DEEPGRAM_|GEMINI_|OPENAI_|MERCADOPAGO_|PADDLE_|REVENIU_|LEMONSQUEEZY_|QUOTA_)' >> .env.production || true
         - npm run build
   artifacts:
     baseDirectory: .next

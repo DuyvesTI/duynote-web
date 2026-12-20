@@ -67,9 +67,9 @@ const GUIDES: GuideMeta[] = [
     step: "Paso 4",
     title: "Carpetas, Cuota Mensual y Suscripción Pro",
     shortDesc:
-      "Ordena tus notas en carpetas, revisa tu consumo y amplía a 15h/mes con Mercado Pago o Lemon Squeezy.",
+      "Ordena tus notas en carpetas, revisa tu consumo y amplía a 15h/mes con Mercado Pago o Paddle.",
     keywords:
-      "carpetas ordenar cuota consumo mensual 80% margen gracia 10 minutos plan pro 15h 900 minutos mercado pago lemon squeezy suscripcion",
+      "carpetas ordenar cuota consumo mensual 80% margen gracia 10 minutos plan pro 15h 900 minutos mercado pago paddle suscripcion",
     icon: FolderKanban,
   },
 ];
@@ -501,7 +501,7 @@ export function InteractiveManual() {
                       </strong>{" "}
                       o{" "}
                       <strong className="text-slate-900 dark:text-white">
-                        Lemon Squeezy (Internacional)
+                        Paddle (Internacional)
                       </strong>
                       .
                     </p>

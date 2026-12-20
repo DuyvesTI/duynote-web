@@ -33,8 +33,9 @@ export async function GET(request: Request) {
 
     const availableProviders = {
       mercadopago: Boolean(process.env.MERCADOPAGO_ACCESS_TOKEN?.trim()),
-      lemonsqueezy: Boolean(
-        process.env.LEMONSQUEEZY_CHECKOUT_URL_PRO_15H?.trim()
+      paddle: Boolean(
+        process.env.PADDLE_API_KEY?.trim() &&
+          process.env.PADDLE_PRICE_ID_PRO_15H?.trim()
       ),
     };
 

@@ -30,7 +30,7 @@ interface UsageResponse {
   plan: PlanDefinition;
   availableProviders?: {
     mercadopago: boolean;
-    lemonsqueezy: boolean;
+    paddle: boolean;
   };
   subscription: {
     planId: "trial" | "pro_15h";
@@ -120,12 +120,14 @@ export default function BillingPage() {
     try {
       const isPro = data?.subscription.planId === "pro_15h";
       const provider = isPro
-        ? data?.subscription.provider === "lemonsqueezy"
-          ? "lemonsqueezy"
-          : "mercadopago"
+        ? data?.subscription.provider === "paddle"
+          ? "paddle"
+          : data?.subscription.provider === "lemonsqueezy"
+            ? "lemonsqueezy"
+            : "mercadopago"
         : regionMode === "chile"
           ? "mercadopago"
-          : "lemonsqueezy";
+          : "paddle";
 
       const res = await fetch("/api/billing/checkout", {
         method: "POST",
@@ -225,7 +227,7 @@ export default function BillingPage() {
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
-              Internacional (USD)
+              Internacional (USD · Paddle)
             </button>
           </div>
         )}
@@ -363,7 +365,7 @@ export default function BillingPage() {
               <p className="mt-1 text-[11px] text-slate-400">
                 {regionMode === "chile"
                   ? "Débito, CuentaRUT, Crédito o Saldo Mercado Pago."
-                  : "Tarjetas internacionales, Apple Pay o PayPal vía Lemon Squeezy."}
+                  : "Tarjetas internacionales, Apple Pay, Google Pay o PayPal vía Paddle."}
               </p>
             )}
 
@@ -393,7 +395,7 @@ export default function BillingPage() {
                 ? "Gestionar mi suscripción"
                 : regionMode === "chile"
                   ? "Suscribirme con Mercado Pago"
-                  : "Suscribirme con Lemon Squeezy"}
+                  : "Suscribirme con Paddle"}
             </span>
           </button>
         </section>

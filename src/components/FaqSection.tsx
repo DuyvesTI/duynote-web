@@ -14,7 +14,7 @@ const FAQS = [
     question:
       "¿Qué medios de pago aceptan en Chile y en el extranjero, y puedo cancelar cuando quiera?",
     answer:
-      "En Chile aceptamos Mercado Pago (tarjetas de débito como CuentaRUT/Redcompra, crédito y saldo Mercado Pago) en pesos chilenos. Para usuarios fuera de Chile aceptamos Lemon Squeezy (tarjetas internacionales, Apple Pay y PayPal) en dólares. No existen contratos de permanencia: puedes cancelar en cualquier momento y mantener tu acceso Pro hasta que termine el ciclo mensual ya pagado.",
+      "En Chile aceptamos Mercado Pago (tarjetas de débito como CuentaRUT/Redcompra, crédito y saldo Mercado Pago) en pesos chilenos. Para usuarios fuera de Chile aceptamos Paddle (tarjetas internacionales, Apple Pay, Google Pay y PayPal) en dólares. No existen contratos de permanencia: puedes cancelar en cualquier momento y mantener tu acceso Pro hasta que termine el ciclo mensual ya pagado.",
   },
   {
     question:

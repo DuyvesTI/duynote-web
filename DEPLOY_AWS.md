@@ -100,7 +100,7 @@ Esta guía resume los pasos exactos para conectar **AWS Amplify Hosting**, **Ama
 
 ## 5. Mercado Pago Suscripciones (Chile · CLP)
 
-1. Crea una aplicación en [Mercado Pago Developers](https://www.mercadopago.cl/developers) y copia tu **Access Token** de producción.
+1. Crea la aplicación `DuyNote Cloud` en [Mercado Pago Developers](https://www.mercadopago.cl/developers) y copia tu **Access Token** de producción.
 2. Configura un **Webhook** apuntando a:
    `https://TU-DOMINIO/api/webhooks/mercadopago`
    suscrito al evento **`subscription_preapproval`**.
@@ -108,21 +108,12 @@ Esta guía resume los pasos exactos para conectar **AWS Amplify Hosting**, **Ama
    - `MERCADOPAGO_ACCESS_TOKEN=...`
    - `MERCADOPAGO_WEBHOOK_SECRET=...`
    - `MERCADOPAGO_PORTAL_URL=https://www.mercadopago.cl/subscriptions`
-2. El archivo `amplify.yml` en la raíz del repositorio ya configura `appRoot: web`, Node 20, `npm ci`, exportación segura de variables al entorno de build SSR y cache de `.next/cache`.
-   - *Nota:* Si conectas directamente el sub-repositorio `web/` como raíz en Amplify, elimina `appRoot: web` de la copia de `amplify.yml`.
-3. Agrega todas las variables de producción en **Amplify → Environment variables** usando `web/.env.example` como lista de control:
-   - `AUTH_MODE=cognito`, `NEXT_PUBLIC_AUTH_MODE=cognito`
-   - `STORAGE_MODE=s3`
-   - `DATABASE_URL`
-   - `GROQ_API_KEY` (y opcionalmente `DEEPGRAM_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY` para fallback automático)
-   - `REVENIU_WEBHOOK_SECRET`, `REVENIU_CHECKOUT_URL_PRO_15H`
-   - `LEMONSQUEEZY_WEBHOOK_SECRET`, `LEMONSQUEEZY_CHECKOUT_URL_PRO_15H`
 
 ---
 
-## 5. Webhooks de Pago (Reveniu y Lemon Squeezy)
+## 6. Paddle Billing v2 (Internacional · USD)
 
-- **Reveniu (Chile):** Apunta el webhook a `https://TU-DOMINIO/api/webhooks/reveniu` con el secreto compartido en `REVENIU_WEBHOOK_SECRET`.
-- **Lemon Squeezy (Internacional):** Apunta el webhook a `https://TU-DOMINIO/api/webhooks/lemonsqueezy` seleccionando los eventos `subscription_created`, `subscription_updated`, `subscription_cancelled`, `subscription_expired`, `subscription_payment_success`, `subscription_payment_failed`, usando el secreto en `LEMONSQUEEZY_WEBHOOK_SECRET`.
-
-Ambos endpoints validan la firma HMAC-SHA256 sobre el `rawBody` con comparación en tiempo constante y registran `event_id` en `webhook_events` para garantizar idempotencia estricta.
+1. Crea tu cuenta comercial `DTI DuyvesTI` en [Paddle](https://www.paddle.com).
+2. En **Catalog → Products**, crea `DuyNote Cloud — Pro 15h` con un precio recurrente mensual de **US$14.00** (copia su `pri_...` como `PADDLE_PRICE_ID_PRO_15H`).
+3. En **Developer Tools → Authentication**, genera una API Key (`PADDLE_API_KEY`).
+4. En **Developer Tools → Notifications**, crea un destino Webhook hacia `https://TU-DOMINIO/api/webhooks/paddle` marcando eventos `subscription.*` y `transaction.completed`, y guarda el **Secret Key** (`pdl_ntfset_...`) en `PADDLE_WEBHOOK_SECRET`.
